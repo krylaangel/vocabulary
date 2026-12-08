@@ -12,6 +12,7 @@ import Typography from "@/components/ui/Typography/Typography";
 import Icon from "@/components/ui/Icon/Icon";
 import { getDictionary } from "@/lib/i18n/locale";
 import type { Locale } from "@/lib/i18n/get-dictionary";
+import BackLink from "@/components/ui/BackLink/BackLink";
 
 export const dynamic = "force-dynamic";
 
@@ -70,13 +71,7 @@ export default async function VocabularyTopicPage({
       <main className="container-page">
         <header className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <Link
-                href="/vocabulary"
-                className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
-            >
-              <Icon name="arrow-left" size="xs" />
-              <span>{t.backToTopics}</span>
-            </Link>
+            <BackLink href="/vocabulary" label={t.backToTopics} />
 
             <div className="flex flex-wrap items-center gap-2.5">
               <Button

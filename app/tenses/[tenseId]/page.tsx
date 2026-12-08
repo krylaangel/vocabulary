@@ -10,6 +10,7 @@ import Typography from "@/components/ui/Typography/Typography";
 import DeleteButton from "@/components/ui/Button/DeleteButton";
 import { deleteTenseAction } from "@/lib/actions/tense.actions";
 import Icon from "@/components/ui/Icon/Icon";
+import BackLink from "@/components/ui/BackLink/BackLink";
 
 interface TensePageProps {
   params: Promise<{
@@ -44,13 +45,7 @@ export default async function TenseDetailPage({ params }: TensePageProps) {
   return (
     <main className="container-page">
       <header className="flex flex-col gap-3">
-        <Link
-          href="/tenses"
-          className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
-        >
-          <span>←</span>
-          <span>{t.backToList}</span>
-        </Link>
+        <BackLink href="/tenses" label={t.backToList} />
 
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">

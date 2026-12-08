@@ -16,7 +16,7 @@ export async function GET() {
 
         return NextResponse.json({ topics } satisfies TopicsResponse);
     } catch (error) {
-        const message = error instanceof Error ? error.message : 'Failed to load topics';
+        const message = error instanceof Error ? error.message : 'Failed to load vocabulary';
 
         return NextResponse.json({ error: message }, { status: 500 });
     }

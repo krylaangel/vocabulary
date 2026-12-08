@@ -1,84 +1,92 @@
-import Link from "next/link";
-
 import connectToDatabase from "@/lib/mongodb";
 import Topic from "@/models/Topic";
 import Word from "@/models/Word";
+import { getDictionary } from "@/lib/i18n/locale";
+import { formatCount } from "@/lib/i18n/pluralize";
+import BackLink from "@/components/ui/BackLink/BackLink";
+import Typography from "@/components/ui/Typography/Typography";
+import Button from "@/components/ui/Button/Button";
+import EntityCardGrid from "@/components/ui/EntityCardGrid/EntityCardGrid";
+import { deleteTopicAction } from "@/lib/actions/topic.actions";
+import DeleteButton from "@/components/ui/Button/DeleteButton";
 
 export const dynamic = "force-dynamic";
 
 export default async function VocabularyPage() {
   await connectToDatabase();
 
-  const [topics, wordsCount] = await Promise.all([
+  const [topics, wordsCount, { locale, dict }] = await Promise.all([
     Topic.find({}).sort({ createdAt: -1 }).lean(),
-
     Word.countDocuments(),
+    getDictionary(),
   ]);
 
+  const t = dict.vocabulary;
+
+  const topicsLabel = formatCount(topics.length, locale, {
+    single: t.topicSingle,
+    few: t.topicFew,
+    many: t.topicMany,
+  });
+
+  const wordsLabel = formatCount(wordsCount, locale, {
+    single: t.wordSingle,
+    few: t.wordFew,
+    many: t.wordMany,
+  });
+
   return (
-    <main className="container-page">
-      <header className="flex flex-col gap-2">
-        <Link
-          href="/"
-          className="text-sm text-zinc-500 transition-colors hover:text-zinc-900 dark:hover:text-zinc-100"
-        >
-          ← Back
-        </Link>
+      <main className="container-page">
+        <header className="flex flex-col gap-2">
+          <BackLink href="/" label={t.back} />
 
-        <h1 className="text-3xl font-semibold tracking-tight">Main page</h1>
+          <Typography variant="h1" color="gradient">
+            {t.title}
+          </Typography>
 
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          {topics.length} topics · {wordsCount} words
-        </p>
-      </header>
+          <Typography variant="body-sm" color="muted">
+            {topicsLabel} · {wordsLabel}
+          </Typography>
+        </header>
 
-      {topics.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-zinc-300 p-8 text-center dark:border-zinc-700">
-          <p className="text-zinc-500">No topics yet.</p>
+        <EntityCardGrid
+            items={topics.map((topic) => {
+              const topicId = topic._id.toString();
 
-          <p className="mt-1 text-sm text-zinc-400">
-            Create your first topic to start learning vocabulary.
-          </p>
+              return {
+                id: topicId,
+                href: `/vocabulary/${topicId}`,
+                title: topic.title,
+                description: topic.description,
+                color: topic.color,
+                action: (
+                    <DeleteButton
+                        variant="ghost"
+                        size="xs"
+                        onDelete={deleteTopicAction.bind(null, topicId)}
+                        closeAlertLabel={dict.alert.close}
+                        labels={{
+                          trigger: t.deleteTopic,
+                          confirmTitle: t.deleteTopicConfirmTitle,
+                          confirmDescription: t.deleteTopicConfirmDescription,
+                          cancel: t.deleteTopicCancel,
+                          submit: t.deleteTopicSubmit,
+                          loading: t.deletingTopic,
+                          errorFallback: t.deleteTopicError,
+                        }}
+                    />
+                ),
+              };
+            })}
+            emptyTitle={t.emptyTopicsTitle}
+            emptySubtitle={t.emptyTopicsSubtitle}
+        />
+
+        <div className="flex items-center justify-between gap-4">
+          <Button href="/vocabulary/new" variant="primary">
+            {t.newTopic}
+          </Button>
         </div>
-      ) : (
-        <ul className="flex flex-col gap-3">
-          {topics.map((topic) => (
-            <li key={topic._id.toString()}>
-              <Link
-                href={`/vocabulary/${topic._id.toString()}`}
-                className="flex items-center gap-3 rounded-lg border border-zinc-200 p-4 transition-colors hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-900"
-              >
-                <span
-                  className="h-3 w-3 shrink-0 rounded-full"
-                  style={{
-                    backgroundColor: topic.color,
-                  }}
-                />
-
-                <div className="flex min-w-0 flex-1 flex-col">
-                  <span className="font-medium">{topic.title}</span>
-
-                  {topic.description && (
-                    <span className="text-sm text-zinc-500">
-                      {topic.description}
-                    </span>
-                  )}
-                </div>
-
-                <span className="text-zinc-400">→</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-      <div className="flex items-center justify-between gap-4">
-        <Link
-          href="/vocabulary/new"
-          className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:opacity-90 dark:bg-white dark:text-zinc-900"
-        >
-          + New topic
-        </Link>
-      </div>
-    </main>
+      </main>
   );
 }

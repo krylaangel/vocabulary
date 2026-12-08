@@ -7,6 +7,9 @@ import Button from "@/components/ui/Button/Button";
 import Typography from "@/components/ui/Typography/Typography";
 import { getDictionary } from "@/lib/i18n/locale";
 import { Locale } from "@/lib/i18n/get-dictionary";
+import BackLink from "@/components/ui/BackLink/BackLink";
+import Icon from "@/components/ui/Icon/Icon";
+import EntityCardGrid from "@/components/ui/EntityCardGrid/EntityCardGrid";
 
 export const dynamic = "force-dynamic";
 
@@ -46,14 +49,7 @@ export default async function TensesPage() {
   return (
     <main className="container-page">
       <header className="flex flex-col justify-start gap-2">
-        <Link
-          href="/"
-          className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
-        >
-          <span>←</span>
-          <span>{t.back}</span>
-        </Link>
-
+        <BackLink href="/" label={t.back} />
         <Typography variant="h1" color="gradient">
           {t.title}
         </Typography>
@@ -73,39 +69,17 @@ export default async function TensesPage() {
           </Typography>
         </div>
       ) : (
-        <ul className="grid auto-rows-fr grid-cols-1 gap-3 sm:grid-cols-2">
-          {tenses.map((tense) => (
-            <li key={tense._id.toString()} className="h-full">
-              <Link
-                href={`/tenses/${tense._id.toString()}`}
-                className="flex h-full items-center gap-3 rounded-lg border border-border bg-surface p-4 transition-colors hover:bg-surface-muted/60"
-              >
-                {tense.color && (
-                  <span
-                    className="h-5 w-5 shrink-0 rounded-full"
-                    style={{
-                      backgroundColor: tense.color,
-                    }}
-                  />
-                )}
-
-                <div className="flex min-w-0 flex-1 flex-col">
-                  <Typography variant="h4" as="span">
-                    {tense.title}
-                  </Typography>
-
-                  {tense.description && (
-                    <Typography variant="body-sm" color="muted" as="span">
-                      {tense.description}
-                    </Typography>
-                  )}
-                </div>
-
-                <span className="text-muted-foreground">→</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+          <EntityCardGrid
+              items={tenses.map((tense) => ({
+                id: tense._id.toString(),
+                href: `/tenses/${tense._id.toString()}`,
+                title: tense.title,
+                description: tense.description,
+                color: tense.color,
+              }))}
+              emptyTitle={t.emptyTitle}
+              emptySubtitle={t.emptySubtitle}
+          />
       )}
 
       {user?.isAdmin && (
