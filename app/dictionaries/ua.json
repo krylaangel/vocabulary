@@ -150,5 +150,16 @@
     "submit": "Завантажити",
     "loading": "Завантаження...",
     "serverError": "Помилка при імпорті"
+  },
+  "vocabulary": {
+    "backToTopics": "Назад до тем",
+    "editTopic": "Редагувати",
+    "newWord": "+ Нове слово",
+    "importWordsTitle": "Імпорт слів з JSON",
+    "wordSingle": "слово",
+    "wordFew": "слова",
+    "wordMany": "слів",
+    "emptyTopicTitle": "У цій темі ще немає слів.",
+    "emptyTopicAction": "Додати перше слово"
   }
 }

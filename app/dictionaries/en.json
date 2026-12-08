@@ -152,5 +152,16 @@
     "submit": "Upload",
     "loading": "Uploading...",
     "serverError": "Import error"
+  },
+  "vocabulary": {
+    "backToTopics": "Back to vocabulary",
+    "editTopic": "Edit",
+    "newWord": "+ New word",
+    "importWordsTitle": "Import words from JSON",
+    "wordSingle": "word",
+    "wordFew": "words",
+    "wordMany": "words",
+    "emptyTopicTitle": "No words in this topic yet.",
+    "emptyTopicAction": "Add the first word"
   }
 }
