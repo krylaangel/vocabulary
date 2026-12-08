@@ -1,102 +1,128 @@
-import Link from 'next/link';
-
-import connectToDatabase from '@/lib/mongodb';
+import Link from "next/link";
+import connectToDatabase from "@/lib/mongodb";
 import Tenses from "@/models/Tenses";
 import ImportModal from "@/components/ImportModal";
+import { getCurrentUser } from "@/lib/auth-utils";
+import Button from "@/components/ui/Button/Button";
+import Typography from "@/components/ui/Typography/Typography";
+import { getDictionary } from "@/lib/i18n/locale";
+import { Locale } from "@/lib/i18n/get-dictionary";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
+
+function formatTensesCount(
+  count: number,
+  locale: Locale,
+  labels: { countSingle: string; countFew: string; countMany: string },
+) {
+  if (locale === "en") {
+    return `${count} ${count === 1 ? labels.countSingle : labels.countMany}`;
+  }
+
+  const mod10 = count % 10;
+  const mod100 = count % 100;
+
+  if (mod10 === 1 && mod100 !== 11) {
+    return `${count} ${labels.countSingle}`;
+  }
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) {
+    return `${count} ${labels.countFew}`;
+  }
+  return `${count} ${labels.countMany}`;
+}
 
 export default async function TensesPage() {
-    await connectToDatabase();
+  await connectToDatabase();
 
-    const [tenses, tensesCount] = await Promise.all([
-        Tenses.find({})
-            .sort({ createdAt: -1 })
-            .lean(),
+  const [tenses, tensesCount, user, { locale, dict }] = await Promise.all([
+    Tenses.find({}).sort({ createdAt: -1 }).lean(),
+    Tenses.countDocuments(),
+    getCurrentUser(),
+    getDictionary(),
+  ]);
 
-        Tenses.countDocuments(),
-    ]);
+  const t = dict.tenses;
 
-    return (
-        <main className="container-page">
-            <header className="flex flex-col gap-2">
-                <Link
-                    href="/"
-                    className="text-sm text-zinc-500 transition-colors hover:text-zinc-900 dark:hover:text-zinc-100"
-                >
-                    ← Back
-                </Link>
+  return (
+    <main className="container-page">
+      <header className="flex flex-col justify-start gap-2">
+        <Link
+          href="/"
+          className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+        >
+          <span>←</span>
+          <span>{t.back}</span>
+        </Link>
 
-                <h1 className="text-3xl font-semibold tracking-tight">
-                    English Tenses
-                </h1>
+        <Typography variant="h1" color="gradient">
+          {t.title}
+        </Typography>
 
-                <p className="text-sm text-zinc-600 dark:text-zinc-400">
-                    {tensesCount} {tensesCount === 1 ? 'tense' : 'tenses'}
-                </p>
-            </header>
+        <Typography variant="body-sm" color="muted">
+          {formatTensesCount(tensesCount, locale, t)}
+        </Typography>
+      </header>
 
-            {tenses.length === 0 ? (
-                <div className="rounded-lg border border-dashed border-zinc-300 p-8 text-center dark:border-zinc-700">
-                    <p className="text-zinc-500">
-                        No tenses added yet.
-                    </p>
+      {tenses.length === 0 ? (
+        <div className="rounded-lg border border-dashed border-border p-8 text-center">
+          <Typography variant="body" color="muted" className="font-medium">
+            {t.emptyTitle}
+          </Typography>
+          <Typography variant="body-sm" color="muted" className="mt-1">
+            {t.emptySubtitle}
+          </Typography>
+        </div>
+      ) : (
+        <ul className="grid auto-rows-fr grid-cols-1 gap-3 sm:grid-cols-2">
+          {tenses.map((tense) => (
+            <li key={tense._id.toString()} className="h-full">
+              <Link
+                href={`/tenses/${tense._id.toString()}`}
+                className="flex h-full items-center gap-3 rounded-lg border border-border bg-surface p-4 transition-colors hover:bg-surface-muted/60"
+              >
+                {tense.color && (
+                  <span
+                    className="h-5 w-5 shrink-0 rounded-full"
+                    style={{
+                      backgroundColor: tense.color,
+                    }}
+                  />
+                )}
 
-                    <p className="mt-1 text-sm text-zinc-400">
-                        Create your first tense rule to start learning grammar.
-                    </p>
-                </div>
-            ) : (
-                <ul className="flex flex-col gap-3">
-                    {tenses.map((tense) => (
-                        <li key={tense._id.toString()}>
-                            <Link
-                                href={`/tenses/${tense._id.toString()}`}
-                                className="flex items-center gap-3 rounded-lg border border-zinc-200 p-4 transition-colors hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-900"
-                            >
-                                {tense.color && (
-                                    <span
-                                        className="h-3 w-3 shrink-0 rounded-full"
-                                        style={{
-                                            backgroundColor: tense.color,
-                                        }}
-                                    />
-                                )}
-
-                                <div className="flex min-w-0 flex-1 flex-col">
-                  <span className="font-medium">
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <Typography variant="h4" as="span">
                     {tense.title}
-                  </span>
+                  </Typography>
 
-                                    {tense.description && (
-                                        <span className="text-sm text-zinc-500">
+                  {tense.description && (
+                    <Typography variant="body-sm" color="muted" as="span">
                       {tense.description}
-                    </span>
-                                    )}
-                                </div>
+                    </Typography>
+                  )}
+                </div>
 
-                                <span className="text-zinc-400">
-                  →
-                </span>
-                            </Link>
-                        </li>
-                    ))}
-                </ul>
-            )}
+                <span className="text-muted-foreground">→</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
 
-            <div className="flex items-center justify-between gap-4">
-                <Link
-                    href="/tenses/new"
-                    className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:opacity-90 dark:bg-white dark:text-zinc-900"
-                >
-                    + New tense
-                </Link>
+      {user?.isAdmin && (
+        <div className="flex items-center justify-between gap-4">
+          <Button href="/tenses/new" variant="primary">
+            {t.newTense}
+          </Button>
 
-                <ImportModal
-                    apiEndpoint="/api/tenses"
-                    title="Імпорт часів з JSON"
-                />
-            </div>
-        </main>
-    );
+          <ImportModal
+            apiEndpoint="/api/tenses"
+            title={t.importModalTitle}
+            labels={dict.importModal}
+            validationMessages={dict.validation}
+            closeAlertLabel={dict.alert.close}
+          />
+        </div>
+      )}
+    </main>
+  );
 }

@@ -1,0 +1,156 @@
+{
+  "nav": {
+    "login": "Log in",
+    "register": "Sign up",
+    "logout": "Log out",
+    "vocabulary": "Vocabulary",
+    "tenses": "Tenses",
+    "home": "Home"
+  },
+  "home": {
+    "title": "My Dictionary",
+    "subtitle": "Build topics, collect words with details, and practice your vocabulary in one place.",
+    "demoBtn": "Try Demo (1 click)"
+  },
+  "auth": {
+    "register": {
+      "title": "Create an account",
+      "subtitle": "Sign up to start building your personal dictionary",
+      "nameLabel": "Name",
+      "namePlaceholder": "How should we call you?",
+      "emailLabel": "Email",
+      "emailPlaceholder": "you@example.com",
+      "passwordLabel": "Password",
+      "passwordPlaceholder": "At least 6 characters",
+      "submit": "Continue",
+      "loading": "Creating account...",
+      "footerText": "Already have an account?",
+      "footerLink": "Log in",
+      "validation": {
+        "nameMin": "Name must be at least 2 characters",
+        "emailInvalid": "Enter a valid email address",
+        "passwordMin": "Password must be at least 6 characters"
+      }
+    },
+    "onboarding": {
+      "title": "Set up your profile",
+      "subtitle": "This helps us tailor relevant words and topics for your learning",
+      "avatarLabel": "Choose an avatar",
+      "avatarAlt": "Avatar option",
+      "ageLabel": "Age",
+      "agePlaceholder": "e.g. 24",
+      "levelLabel": "Language level",
+      "goalLabel": "Learning goal (optional)",
+      "goalPlaceholder": "Work in IT, travel, movies in original...",
+      "skip": "Fill in later",
+      "submit": "Save & start",
+      "loading": "Saving...",
+      "validation": {
+        "ageRange": "Age must be between 5 and 120",
+        "goalMax": "Goal must be 150 characters or less"
+      }
+    },
+    "login": {
+      "title": "Sign in to My Dictionary",
+      "subtitle": "Log in or test the demo account",
+      "emailLabel": "Email",
+      "emailPlaceholder": "you@example.com",
+      "passwordLabel": "Password",
+      "passwordPlaceholder": "Enter your password",
+      "submit": "Log in",
+      "loading": "Signing in...",
+      "demoButton": "Try Demo Account (1 click)",
+      "demoLoading": "Entering demo...",
+      "footerText": "Don't have an account yet?",
+      "footerLink": "Sign up",
+      "validation": {
+        "emailInvalid": "Enter a valid email address",
+        "passwordRequired": "Enter your password"
+      }
+    }
+  },
+
+  "tenses": {
+    "back": "Back",
+    "backToList": "Back to tenses",
+    "title": "English Tenses",
+    "countSingle": "tense",
+    "countFew": "tenses",
+    "countMany": "tenses",
+    "emptyTitle": "No tenses added yet.",
+    "emptySubtitle": "Create your first tense rule to start learning grammar.",
+    "newTense": "+ New tense",
+    "importModalTitle": "Import tenses from JSON",
+    "edit": "Edit",
+    "formulas": "Formulas",
+    "positive": "Positive (+)",
+    "negative": "Negative (-)",
+    "question": "Question (?)",
+    "timeSignals": "Time Signals",
+    "examples": "Examples",
+    "delete": "Delete",
+    "deleteConfirmTitle": "Delete this tense?",
+    "deleteConfirmDescription": "This action cannot be undone. The rule will be permanently removed.",
+    "deleteCancel": "Cancel",
+    "deleteSubmit": "Yes, delete",
+    "deleting": "Deleting...",
+    "deleteError": "Failed to delete tense.",
+
+    "form": {
+      "createTitle": "New tense",
+      "createSubtitle": "Create a grammar tense rule for your guide.",
+      "editTitle": "Edit tense",
+      "editSubtitle": "Update formulas, time signals, or usage examples.",
+      "detailsSection": "Tense Details",
+      "titleLabel": "Title",
+      "titlePlaceholder": "Present Simple",
+      "groupLabel": "Group",
+      "colorLabel": "Badge color",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "Used for habits and general truths",
+      "formulasSection": "Structure Formulas",
+      "positiveLabel": "Positive (+)",
+      "positivePlaceholder": "e.g. Subject + V1 (s/es)",
+      "negativeLabel": "Negative (-)",
+      "negativePlaceholder": "e.g. Subject + do/does not + V1",
+      "questionLabel": "Question (?)",
+      "questionPlaceholder": "e.g. Do/Does + Subject + V1?",
+      "extrasSection": "Time Signals & Examples",
+      "signalsLabel": "Time Signals (comma-separated)",
+      "signalsPlaceholder": "always, usually, often, every day",
+      "examplesLabel": "Examples (one per line)",
+      "examplesPlaceholder": "I work every day.\nShe plays tennis on Sundays.",
+      "cancel": "Cancel",
+      "submitCreate": "Create tense",
+      "submitEdit": "Save changes",
+      "saving": "Saving...",
+      "errorDefault": "Failed to save tense. Please try again.",
+      "validation": {
+        "titleMin": "Title must be at least 2 characters",
+        "colorInvalid": "Enter a valid HEX color (e.g. #6d28d9)"
+      }
+    }
+  },
+
+  "alert": {
+    "close": "Close notification",
+    "defaultErrorTitle": "Error",
+    "defaultWarningTitle": "Warning",
+    "defaultSuccessTitle": "Success",
+    "defaultInfoTitle": "Information"
+  },
+  "validation": {
+    "emptyJson": "Paste JSON before uploading.",
+    "invalidJsonSyntax": "Invalid JSON syntax. Check quotes, commas, and brackets.",
+    "emptyArray": "Array cannot be empty.",
+    "expectedObjectOrArray": "JSON must be an object or an array of objects."
+  },
+  "importModal": {
+    "buttonText": "+ Import JSON",
+    "placeholder": "Paste JSON (object or array)...",
+    "cancel": "Cancel",
+    "submit": "Upload",
+    "loading": "Uploading...",
+    "serverError": "Import error"
+  }
+}

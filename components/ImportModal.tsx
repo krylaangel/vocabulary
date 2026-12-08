@@ -1,97 +1,150 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import type { Dictionary } from "@/lib/i18n/get-dictionary";
+import Input from "@/components/ui/Input/Input";
+import Button from "@/components/ui/Button/Button";
+import Alert from "@/components/ui/Alert/Alert";
+import { createImportPayloadSchema } from "@/lib/validations/tense.schema";
+import Typography from "@/components/ui/Typography/Typography";
 
 interface ImportModalProps {
-    apiEndpoint: string; // Наприклад: '/api/tenses' або '/api/words'
-    title?: string;      // Заголовок модалки
-    buttonText?: string; // Текст кнопки відкриття
+  apiEndpoint: string;
+  title: string;
+  labels: Dictionary["importModal"];
+  validationMessages: Dictionary["validation"];
+  closeAlertLabel: string;
 }
 
 export default function ImportModal({
-                                        apiEndpoint,
-                                        title = 'Імпорт з JSON',
-                                        buttonText = '+ Імпорт JSON',
-                                    }: ImportModalProps) {
-    const [isOpen, setIsOpen] = useState(false);
-    const [jsonText, setJsonText] = useState('');
-    const [error, setError] = useState('');
-    const [loading, setLoading] = useState(false);
-    const router = useRouter();
+  apiEndpoint,
+  title,
+  labels,
+  validationMessages,
+  closeAlertLabel,
+}: ImportModalProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [jsonText, setJsonText] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const router = useRouter();
 
-    async function handleImport() {
-        setError('');
-        setLoading(true);
+  function handleClose() {
+    if (loading) return;
+    setIsOpen(false);
+    setError("");
+  }
 
-        try {
-            const parsed: unknown = JSON.parse(jsonText);
-            const arrayToImport = Array.isArray(parsed) ? parsed : [parsed];
+  async function handleImport() {
+    setError("");
 
-            const res = await fetch(apiEndpoint, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(arrayToImport),
-            });
-
-            if (!res.ok) {
-                const data = (await res.json()) as { error?: string };
-                throw new Error(data.error || 'Помилка при імпорті');
-            }
-
-            setIsOpen(false);
-            setJsonText('');
-            router.refresh();
-        } catch (err) {
-            const message = err instanceof Error ? err.message : 'Невалідний JSON';
-            setError(message);
-        } finally {
-            setLoading(false);
-        }
+    const trimmed = jsonText.trim();
+    if (!trimmed) {
+      setError(validationMessages.emptyJson);
+      return;
     }
 
-    if (!isOpen) {
-        return (
-            <button
-                onClick={() => setIsOpen(true)}
-                className="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-900"
-            >
-                {buttonText}
-            </button>
-        );
+    let rawParsed: unknown;
+    try {
+      rawParsed = JSON.parse(trimmed);
+    } catch {
+      setError(validationMessages.invalidJsonSyntax);
+      return;
     }
 
+    const schema = createImportPayloadSchema({
+      emptyArray: validationMessages.emptyArray,
+      expectedObjectOrArray: validationMessages.expectedObjectOrArray,
+    });
+
+    const validated = schema.safeParse(rawParsed);
+    if (!validated.success) {
+      setError(
+        validated.error.issues[0]?.message ||
+          validationMessages.expectedObjectOrArray,
+      );
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const res = await fetch(apiEndpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(validated.data),
+      });
+
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(data.error || labels.serverError);
+      }
+
+      setIsOpen(false);
+      setJsonText("");
+      router.refresh();
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : validationMessages.invalidJsonSyntax;
+      setError(message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  if (!isOpen) {
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-            <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-lg dark:bg-zinc-900">
-                <h2 className="mb-4 text-xl font-semibold">{title}</h2>
-
-                <textarea
-                    rows={10}
-                    value={jsonText}
-                    onChange={(e) => setJsonText(e.target.value)}
-                    placeholder="Вставте JSON (об'єкт або масив)..."
-                    className="w-full rounded-lg border border-zinc-300 p-3 font-mono text-xs outline-none transition focus:border-zinc-500 dark:border-zinc-700 dark:bg-zinc-800 dark:focus:border-zinc-400"
-                />
-
-                {error && <p className="mt-2 text-sm text-red-500">{error}</p>}
-
-                <div className="mt-4 flex justify-end gap-3">
-                    <button
-                        onClick={() => setIsOpen(false)}
-                        className="rounded-lg border border-zinc-300 px-4 py-2 text-sm dark:border-zinc-700"
-                    >
-                        Скасувати
-                    </button>
-                    <button
-                        onClick={handleImport}
-                        disabled={loading}
-                        className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50 dark:bg-white dark:text-zinc-900"
-                    >
-                        {loading ? 'Завантаження...' : 'Завантажити'}
-                    </button>
-                </div>
-            </div>
-        </div>
+      <Button variant="outline" onClick={() => setIsOpen(true)}>
+        {labels.buttonText}
+      </Button>
     );
+  }
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+      onClick={handleClose}
+    >
+      <div
+        className="w-full max-w-lg rounded-2xl border border-border bg-background p-6 shadow-xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <Typography variant="h3" as="h2" className="mb-4">
+          {title}
+        </Typography>
+
+        <Input
+          multiline
+          rows={10}
+          value={jsonText}
+          onChange={(e) => {
+            setJsonText(e.target.value);
+            if (error) setError("");
+          }}
+          placeholder={labels.placeholder}
+          disabled={loading}
+          className="font-mono text-xs"
+        />
+
+        <Alert
+          variant="error"
+          message={error}
+          onClose={() => setError("")}
+          closeLabel={closeAlertLabel}
+          className="mt-3"
+        />
+
+        <div className="mt-5 flex justify-end gap-3">
+          <Button variant="outline" onClick={handleClose} disabled={loading}>
+            {labels.cancel}
+          </Button>
+          <Button variant="primary" onClick={handleImport} isLoading={loading}>
+            {loading ? labels.loading : labels.submit}
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
 }

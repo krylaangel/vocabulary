@@ -1,0 +1,154 @@
+{
+  "nav": {
+    "login": "Увійти",
+    "register": "Реєстрація",
+    "logout": "Вийти",
+    "vocabulary": "Словник",
+    "tenses": "Часи",
+    "home": "Головна"
+  },
+  "home": {
+    "title": "My Dictionary",
+    "subtitle": "Створюйте теми, збирайте слова з характеристиками та практикуйте свій словниковий запас в одному місці.",
+    "demoBtn": "Спробувати Демо (1 клік)"
+  },
+  "auth": {
+    "register": {
+      "title": "Реєстрація",
+      "subtitle": "Створіть акаунт для власного словника",
+      "nameLabel": "Ім'я",
+      "namePlaceholder": "Як до вас звертатися?",
+      "emailLabel": "Електронна пошта",
+      "emailPlaceholder": "you@example.com",
+      "passwordLabel": "Пароль",
+      "passwordPlaceholder": "Мінімум 6 символів",
+      "submit": "Продовжити",
+      "loading": "Створюємо акаунт...",
+      "footerText": "Вже маєте акаунт?",
+      "footerLink": "Увійти",
+      "validation": {
+        "nameMin": "Ім'я має містити мінімум 2 символи",
+        "emailInvalid": "Введіть коректну електронну пошту",
+        "passwordMin": "Пароль має містити мінімум 6 символів"
+      }
+    },
+    "onboarding": {
+      "title": "Налаштуємо ваш профіль",
+      "subtitle": "Ці дані допоможуть підбирати відповідні слова та теми для навчання",
+      "avatarLabel": "Оберіть аватар",
+      "avatarAlt": "Варіант аватара",
+      "ageLabel": "Вік",
+      "agePlaceholder": "Наприклад: 24",
+      "levelLabel": "Рівень мови",
+      "goalLabel": "Мета вивчення (необов'язково)",
+      "goalPlaceholder": "Робота в IT, подорожі, фільми в оригіналі...",
+      "skip": "Заповнити пізніше",
+      "submit": "Зберегти та почати",
+      "loading": "Зберігаємо...",
+      "validation": {
+        "ageRange": "Вік має бути від 5 до 120 років",
+        "goalMax": "Мета має містити не більше 150 символів"
+      }
+    },
+    "login": {
+      "title": "Вхід у My Dictionary",
+      "subtitle": "Увійдіть або протестуйте демо-акаунт",
+      "emailLabel": "Електронна пошта",
+      "emailPlaceholder": "you@example.com",
+      "passwordLabel": "Пароль",
+      "passwordPlaceholder": "Введіть пароль",
+      "submit": "Увійти",
+      "loading": "Виконується вхід...",
+      "demoButton": "Увійти в Демо-акаунт (1 клік)",
+      "demoLoading": "Вхід у демо...",
+      "footerText": "Ще немає акаунту?",
+      "footerLink": "Зареєструватися",
+      "validation": {
+        "emailInvalid": "Введіть коректну електронну пошту",
+        "passwordRequired": "Введіть пароль"
+      }
+    }
+  },
+  "tenses": {
+    "back": "Назад",
+    "backToList": "Назад до часів",
+    "title": "Часи англійської мови",
+    "countSingle": "час",
+    "countFew": "часи",
+    "countMany": "часів",
+    "emptyTitle": "Часи ще не додані.",
+    "emptySubtitle": "Створіть перше правило часу, щоб почати вивчати граматику.",
+    "newTense": "+ Новий час",
+    "importModalTitle": "Імпорт часів з JSON",
+    "edit": "Редагувати",
+    "formulas": "Формули утворення",
+    "positive": "Стверджувальне (+)",
+    "negative": "Заперечне (-)",
+    "question": "Питальне (?)",
+    "timeSignals": "Слова-маркери",
+    "examples": "Приклади вживання",
+    "delete": "Видалити",
+    "deleteConfirmTitle": "Видалити цей час?",
+    "deleteConfirmDescription": "Цю дію неможливо скасувати. Правило зникне зі списку часів.",
+    "deleteCancel": "Скасувати",
+    "deleteSubmit": "Так, видалити",
+    "deleting": "Видалення...",
+    "deleteError": "Не вдалося видалити час.",
+
+    "form": {
+      "createTitle": "Новий час",
+      "createSubtitle": "Створіть правило граматичного часу для вашого довідника.",
+      "editTitle": "Редагування часу",
+      "editSubtitle": "Оновіть формули, маркери або приклади вживання.",
+      "detailsSection": "Загальна інформація",
+      "titleLabel": "Назва часу",
+      "titlePlaceholder": "Present Simple",
+      "groupLabel": "Група часу",
+      "colorLabel": "Колір мітки",
+      "descriptionLabel": "Короткий опис",
+      "descriptionPlaceholder": "Вживається для регулярних дій та загальних фактів",
+      "formulasSection": "Формули утворення",
+      "positiveLabel": "Стверджувальне (+)",
+      "positivePlaceholder": "Наприклад: Subject + V1 (s/es)",
+      "negativeLabel": "Заперечне (-)",
+      "negativePlaceholder": "Наприклад: Subject + do/does not + V1",
+      "questionLabel": "Питальне (?)",
+      "questionPlaceholder": "Наприклад: Do/Does + Subject + V1?",
+      "extrasSection": "Маркери та приклади",
+      "signalsLabel": "Слова-маркери (через кому)",
+      "signalsPlaceholder": "always, usually, often, every day",
+      "examplesLabel": "Приклади речень (кожен з нового рядка)",
+      "examplesPlaceholder": "I work every day.\nShe plays tennis on Sundays.",
+      "cancel": "Скасувати",
+      "submitCreate": "Створити час",
+      "submitEdit": "Зберегти зміни",
+      "saving": "Зберігаємо...",
+      "errorDefault": "Не вдалося зберегти час. Спробуйте ще раз.",
+      "validation": {
+        "titleMin": "Назва має містити мінімум 2 символи",
+        "colorInvalid": "Введіть коректний HEX-колір (наприклад, #6d28d9)"
+      }
+    }
+  },
+  "alert": {
+    "close": "Закрити сповіщення",
+    "defaultErrorTitle": "Помилка",
+    "defaultWarningTitle": "Увага",
+    "defaultSuccessTitle": "Успішно",
+    "defaultInfoTitle": "Інформація"
+  },
+  "validation": {
+    "emptyJson": "Вставте JSON перед завантаженням.",
+    "invalidJsonSyntax": "Невалідний синтаксис JSON. Перевірте лапки, коми та дужки.",
+    "emptyArray": "Масив не може бути порожнім.",
+    "expectedObjectOrArray": "JSON має бути об’єктом або масивом об’єктів."
+  },
+  "importModal": {
+    "buttonText": "+ Імпорт JSON",
+    "placeholder": "Вставте JSON (об'єкт або масив)...",
+    "cancel": "Скасувати",
+    "submit": "Завантажити",
+    "loading": "Завантаження...",
+    "serverError": "Помилка при імпорті"
+  }
+}

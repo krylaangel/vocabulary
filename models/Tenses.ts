@@ -1,17 +1,17 @@
-// models/Rule.ts
 import mongoose, { Schema, model, models } from 'mongoose';
 
 export interface ITenses {
-    title: string;         // Наприклад: "Present Simple"
-    group: string;         // "Present", "Past", "Future"
+    title: string;
+    group: string;
+    color?: string;
     structure: {
-        positive: string;    // Наприклад: "Subject + V1 (s/es)"
-        negative: string;    // Наприклад: "Subject + do/does not + V1"
-        question: string;    // Наприклад: "Do/Does + Subject + V1?"
+        positive: string;
+        negative: string;
+        question: string;
     };
-    usage: string[];       // Для чого використовується (наприклад: "Habits", "General facts")
-    timeSignals: string[]; // Слова-маркери: ["always", "usually", "every day"]
-    examples: string[];    // Приклади речень
+    usage: string[];
+    timeSignals: string[];
+    examples: string[];
     createdAt?: Date;
 }
 
@@ -19,6 +19,7 @@ const TensesSchema = new Schema<ITenses>(
     {
         title: { type: String, required: true },
         group: { type: String, required: true, enum: ['Present', 'Past', 'Future'] },
+        color: { type: String, trim: true, default: '#6d28d9' },
         structure: {
             positive: { type: String, required: true },
             negative: { type: String, required: true },

@@ -1,36 +1,121 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# My Dictionary — Personal Vocabulary & English Grammar App
 
-## Getting Started
+Веб-застосунок для системного вивчення англійської мови: створення власного словника за темами, вивчення граматичних часів та інтерактивна практика.
 
-First, run the development server:
+Проєкт побудований на **Next.js (App Router)** з використанням **Server Components**, **Server Actions**, власної дизайн-системи на **Tailwind CSS v4** та повною локалізацією інтерфейсу (**UA / EN**).
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+---
+
+## Основні можливості
+
+### 1. Авторизація, профілі та Демо-режим
+* **Auth.js (NextAuth v5)** на базі JWT-сесій.
+* Реєстрація та вхід за email/паролем (хешування паролів через `bcryptjs`).
+* **Гостьовий Демо-акаунт в 1 клік** для швидкого ознайомлення з функціоналом без реєстрації.
+* **Онбординг нового користувача**: вибір аватара (генерація SVG через **DiceBear API**), віку, поточного рівня мови (`A1–C2`) та мети навчання.
+* **Рольова модель доступу (RBAC)**:
+    * Перегляд довідника граматичних часів відкритий для всіх відвідувачів.
+    * Управління базою часів (створення, редагування, видалення, масовий імпорт із JSON) захищене на рівні сторінок, Server Actions та API Routes (доступно лише адміністратору).
+    * Особистий словник ізольований за `userId`.
+
+### 2. Довідник граматики (English Tenses)
+* Публічний каталог часів англійської мови з колірним кодуванням груп (`Present`, `Past`, `Future`).
+* Детальна картка кожного часу: опис правил, формули побудови речень (`+`, `-`, `?`), слова-маркери та приклади вживання.
+* **Масовий імпорт з JSON (`ImportModal`)**: модальне вікно для швидкого завантаження об'єкта або масиву часів із багаторівневою клієнтською та серверною валідацією.
+
+### 3. Локалізація (i18n)
+* Повна підтримка української (`ua`) та англійської (`en`) мов без дублювання роутів (через cookie-сесію та серверні словники `getDictionary`).
+* Автоматичне відмінювання числівників (наприклад: `1 час`, `2 часи`, `12 часів`).
+* Локалізовані повідомлення про помилки валідації у формах.
+
+### 4. Власний UI-Kit та дизайн-система
+Інтерфейс побудований на базі власних перевикористовуваних компонентів та CSS-токенів (`globals.css`):
+* **`Button`** — поліморфний компонент (`<button>` / `<Link>`) із варіантами (`primary`, `secondary`, `outline`, `ghost`, `danger`), розмірами, станом завантаження (`isLoading`) та налаштуванням скруглення.
+* **`Input`** — універсальне поле вводу з підтримкою `multiline` (`textarea`), іконок, підказок та відображенням помилок.
+* **`ColorInput`** — вибір кольору з системною палітрою, ручним введенням HEX-коду та швидкими кольоровими пресетами.
+* **`Typography`** — типізована шкала заголовків, підзаголовків, формул (`code`) та підписів із підтримкою градієнтів.
+* **`Alert`** — банери сповіщень (`error`, `warning`, `success`, `info`) із підтримкою доступності (`role="alert"`).
+* **`Icon`** — централізований типізований реєстр SVG-іконок (`edit`, `trash`, `loader`, `volume`, тощо).
+* **`DeleteButton`** — універсальна кнопка видалення з модальним підтвердженням, інтеграцією з Server Actions та авто-редиректом.
+
+---
+
+## Технологічний стек
+
+* **Фреймворк:** Next.js 16 (App Router, React 19, Server Components & Server Actions)
+* **Мова:** TypeScript (strict mode)
+* **Стилізація:** Tailwind CSS v4 (CSS-змінні, адаптивна сітка, backdrop-blur)
+* **База даних:** MongoDB + Mongoose
+* **Аутентифікація:** Auth.js (NextAuth v5)
+* **Валідація:** Zod (спільні схеми-конструктори для клієнта та сервера)
+
+---
+## Структура проєкту
+
+```text
+src/
+├── app/
+│   ├── api/                 # REST API ендпоінти (auth, tenses, topics, words)
+│   ├── dictionaries/        # Файли перекладів (ua.json, en.json)
+│   ├── login/               # Сторінка входу та демо-доступу
+│   ├── onboarding/          # Налаштування профілю після реєстрації
+│   ├── register/            # Сторінка реєстрації
+│   ├── tenses/              # Каталог часів, деталі часу, створення та редагування
+│   ├── vocabulary/          # Особистий словник користувача (теми та слова)
+│   ├── globals.css          # Глобальні стилі та CSS-токени дизайн-системи
+│   ├── layout.tsx           # Кореневий лейаут із навігацією та провайдерами
+│   └── page.tsx             # Головна сторінка застосунку
+├── components/
+│   ├── Navbar/              # Навігаційна панель та перемикач мов
+│   ├── tenses/              # Компоненти розділу граматики (TenseForm)
+│   ├── ui/                  # Базовий UI-Kit (Alert, Button, ColorInput, DeleteButton, Icon, Input, Typography, auth/)
+│   ├── ImportModal.tsx      # Модальне вікно імпорту даних із JSON
+│   └── ImportWordsModal.tsx # Модальне вікно імпорту слів
+├── lib/
+│   ├── actions/             # Server Actions (авторизація, онбординг, CRUD)
+│   ├── i18n/                # Логіка локалізації та завантаження словників
+│   ├── validations/         # Локалізовані Zod-схеми валідації
+│   ├── auth-utils.ts        # Серверні хелпери сесії та прав доступу (getCurrentUser)
+│   └── mongodb.ts           # Кешоване підключення до MongoDB
+├── models/                  # Mongoose-схеми (User, Tenses, Topic, Word)
+└── types/
+    └── next-auth.d.ts       # Розширення типів сесії та JWT для Auth.js
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Локальний запуск
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. **Клонуйте репозиторій та встановіть залежності:**
+   ```bash
+   git clone <url-вашого-репозиторію>
+   cd my-dictionary
+   npm install
+   ```
 
-## Learn More
+2. **Створіть файл `.env.local` у корені проєкту та заповніть змінні середовища:**
+   ```env
+   MONGODB_URI=mongodb+srv://<user>:<password>@cluster.mongodb.net/my-dictionary
+   AUTH_SECRET=ваш_секретний_ключ_для_nextauth
+   ADMIN_EMAIL=ваш_email_адміністратора@gmail.com
+   ```
 
-To learn more about Next.js, take a look at the following resources:
+3. **Запустіть сервер для розробки:**
+   ```bash
+   npm run dev
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+4. Відкрийте [http://localhost:3000](http://localhost:3000) у браузері.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## Дорожня карта (Roadmap)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [x] Архітектура UI-Kit, локалізація (UA/EN) та адаптивний дизайн
+- [x] Авторизація, реєстрація, онбординг та гостьовий демо-режим
+- [x] Довідник граматичних часів (Tenses) з CRUD-операціями та JSON-імпортом
+- [ ] База словника: теми, підтеми та картки слів із характеристиками
+- [ ] Інтерактивний тренажер флеш-карток (3D-переворот, озвучка через Web Speech API)
+- [ ] Статуси вивчення слів (`Нове` / `Вчу` / `Вивчено`) та прогрес-бари
+- [ ] Інтерактивні вправи та міні-тести у розділі Tenses
+- [ ] Дашборд статистики та лічильник ударного режиму (Streak)
