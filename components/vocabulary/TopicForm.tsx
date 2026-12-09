@@ -10,6 +10,7 @@ import Input from '@/components/ui/Input/Input';
 import Button from '@/components/ui/Button/Button';
 import Alert from '@/components/ui/Alert/Alert';
 import ColorInput from "@/components/ui/Input/ColorInput";
+import {saveTopicAction} from "@/lib/actions/topic.actions";
 
 export interface TopicFormInitialData {
     id: string;
@@ -69,19 +70,10 @@ export default function TopicForm({
 
         setIsSubmitting(true);
         try {
-            const endpoint = isEdit ? `/api/topics/${initialData!.id}` : '/api/topics'
-            const method = isEdit ? 'PATCH' : 'POST';
+            const result = await saveTopicAction(parsed.data, initialData?.id);
 
-            const response = await fetch(endpoint, {
-                method,
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(parsed.data),
-            });
-
-            const data = (await response.json().catch(() => ({}))) as { error?: string };
-
-            if (!response.ok) {
-                setError(data.error || labels.errorDefault);
+            if (result.error) {
+                setError(result.error);
                 return;
             }
 
@@ -91,8 +83,7 @@ export default function TopicForm({
             setError(labels.errorDefault);
         } finally {
             setIsSubmitting(false);
-        }
-    }
+        }}
 
     return (
         <main className="container-page">

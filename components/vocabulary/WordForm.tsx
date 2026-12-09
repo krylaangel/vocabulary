@@ -17,6 +17,7 @@ import Button from "@/components/ui/Button/Button";
 import Alert from "@/components/ui/Alert/Alert";
 import Icon from "@/components/ui/Icon/Icon";
 import Select from "@/components/ui/Select/Select";
+import {saveWordAction} from "@/lib/actions/word.actions";
 
 export type MeaningForm = Omit<WordMeaning, "_id"> & {
   localId?: string;
@@ -140,39 +141,29 @@ export default function WordForm({
 
     setIsSubmitting(true);
     try {
-      const endpoint = isEdit ? `/api/words/${initialData!.id}` : "/api/words";
-      const method = isEdit ? "PATCH" : "POST";
-
-      const response = await fetch(endpoint, {
-        method,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...parsed.data,
-          topics: isEdit ? (initialData?.topics ?? [topicId]) : [topicId],
-        }),
-      });
-
-      const data = (await response.json().catch(() => ({}))) as {
-        error?: string;
+      const payload = {
+        ...parsed.data,
+        topics: isEdit ? (initialData?.topics ?? [topicId]) : [topicId],
       };
 
-      if (!response.ok) {
-        setError(data.error || labels.errorDefault);
+      const result = await saveWordAction(payload, topicId, initialData?.id);
+
+      if (result.error) {
+        setError(result.error);
         return;
       }
 
       router.push(
-        isEdit
-          ? `/vocabulary/${topicId}/${initialData!.id}`
-          : `/vocabulary/${topicId}`,
+          isEdit
+              ? `/vocabulary/${topicId}/${initialData!.id}`
+              : `/vocabulary/${topicId}`,
       );
       router.refresh();
     } catch {
       setError(labels.errorDefault);
     } finally {
       setIsSubmitting(false);
-    }
-  }
+    }}
 
   const backHref = isEdit
     ? `/vocabulary/${topicId}/${initialData!.id}`

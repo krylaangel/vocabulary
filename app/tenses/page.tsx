@@ -1,50 +1,27 @@
-import Link from "next/link";
-import connectToDatabase from "@/lib/mongodb";
-import Tenses from "@/models/Tenses";
 import ImportModal from "@/components/ImportModal";
 import { getCurrentUser } from "@/lib/auth-utils";
 import Button from "@/components/ui/Button/Button";
 import Typography from "@/components/ui/Typography/Typography";
 import { getDictionary } from "@/lib/i18n/locale";
-import { Locale } from "@/lib/i18n/get-dictionary";
 import BackLink from "@/components/ui/BackLink/BackLink";
-import Icon from "@/components/ui/Icon/Icon";
 import EntityCardGrid from "@/components/ui/EntityCardGrid/EntityCardGrid";
+import { tensesService } from "@/lib/services/tenses.service";
+import { formatCount } from "@/lib/i18n/pluralize";
 
 export const dynamic = "force-dynamic";
 
-function formatTensesCount(
-  count: number,
-  locale: Locale,
-  labels: { countSingle: string; countFew: string; countMany: string },
-) {
-  if (locale === "en") {
-    return `${count} ${count === 1 ? labels.countSingle : labels.countMany}`;
-  }
-
-  const mod10 = count % 10;
-  const mod100 = count % 100;
-
-  if (mod10 === 1 && mod100 !== 11) {
-    return `${count} ${labels.countSingle}`;
-  }
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) {
-    return `${count} ${labels.countFew}`;
-  }
-  return `${count} ${labels.countMany}`;
-}
-
 export default async function TensesPage() {
-  await connectToDatabase();
-
-  const [tenses, tensesCount, user, { locale, dict }] = await Promise.all([
-    Tenses.find({}).sort({ createdAt: -1 }).lean(),
-    Tenses.countDocuments(),
+  const [tenses, user, { locale, dict }] = await Promise.all([
+    tensesService.getAll(),
     getCurrentUser(),
     getDictionary(),
   ]);
-
   const t = dict.tenses;
+  const tensesCountText = formatCount(tenses.length, locale, {
+    single: t.countSingle,
+    few: t.countFew,
+    many: t.countMany,
+  });
 
   return (
     <main className="container-page">
@@ -55,7 +32,7 @@ export default async function TensesPage() {
         </Typography>
 
         <Typography variant="body-sm" color="muted">
-          {formatTensesCount(tensesCount, locale, t)}
+          {tensesCountText}
         </Typography>
       </header>
 
@@ -69,17 +46,17 @@ export default async function TensesPage() {
           </Typography>
         </div>
       ) : (
-          <EntityCardGrid
-              items={tenses.map((tense) => ({
-                id: tense._id.toString(),
-                href: `/tenses/${tense._id.toString()}`,
-                title: tense.title,
-                description: tense.description,
-                color: tense.color,
-              }))}
-              emptyTitle={t.emptyTitle}
-              emptySubtitle={t.emptySubtitle}
-          />
+        <EntityCardGrid
+          items={tenses.map((tense) => ({
+            id: tense.id,
+            href: `/tenses/${tense.id}`,
+            title: tense.title,
+            description: tense.description,
+            color: tense.color,
+          }))}
+          emptyTitle={t.emptyTitle}
+          emptySubtitle={t.emptySubtitle}
+        />
       )}
 
       {user?.isAdmin && (

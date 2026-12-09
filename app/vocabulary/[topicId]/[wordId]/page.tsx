@@ -1,8 +1,4 @@
 import {notFound, redirect} from 'next/navigation';
-import mongoose from 'mongoose';
-import connectToDatabase from '@/lib/mongodb';
-import Topic from '@/models/Topic';
-import Word from '@/models/Word';
 import { WordMeaning } from '@/types/vocabulary';
 import { getDictionary } from '@/lib/i18n/locale';
 import { deleteWordAction } from '@/lib/actions/word.actions';
@@ -12,6 +8,7 @@ import Button from '@/components/ui/Button/Button';
 import Icon from '@/components/ui/Icon/Icon';
 import DeleteButton from "@/components/ui/Button/DeleteButton";
 import {getCurrentUserId} from "@/lib/auth-utils";
+import {vocabularyService} from "@/lib/services/vocabulary.service";
 
 export const dynamic = 'force-dynamic';
 
@@ -33,28 +30,20 @@ export default async function VocabularyWordPage({
                                                  }: VocabularyWordPageProps) {
     const { topicId, wordId } = await params;
 
-    if (
-        !mongoose.isValidObjectId(topicId) ||
-        !mongoose.isValidObjectId(wordId)
-    ) {
-        notFound();
-    }
 
-    await connectToDatabase();
     const userId = await getCurrentUserId();
-    if (!userId) redirect("/login");
+    if (!userId) redirect('/login');
 
-    const [topic, word, { dict }] = await Promise.all([
-        Topic.findOne({ _id: topicId, userId }).lean(),
-        Word.findOne({ _id: wordId, topics: topicId, userId }).lean(),
-        getDictionary(),
+    const [result, { dict }] = await Promise.all([
+        vocabularyService.getWordInTopic(topicId, wordId, userId),
         getDictionary(),
     ]);
 
-    if (!topic || !word) {
+    if (!result) {
         notFound();
     }
 
+    const { topic, word } = result;
     const t = dict.vocabulary;
     const boundDeleteWord = deleteWordAction.bind(null, wordId, topicId);
 

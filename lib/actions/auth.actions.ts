@@ -26,7 +26,6 @@ const OnboardingSchema = z.object({
 });
 
 
-// 1. Реєстрація за Email + Пароль
 export async function registerUser(formData: FormData): Promise<ActionResult> {
     const parsed = RegisterSchema.safeParse({
         name: formData.get('name'),
@@ -63,7 +62,6 @@ export async function registerUser(formData: FormData): Promise<ActionResult> {
     return { success: true };
 }
 
-// 2. Вхід за Email + Пароль
 export async function loginWithCredentials(formData: FormData): Promise<ActionResult> {
     try {
         await signIn('credentials', {
@@ -80,17 +78,14 @@ export async function loginWithCredentials(formData: FormData): Promise<ActionRe
     }
 }
 
-// 3. Демо-вхід в 1 клік
 export async function loginAsDemo(): Promise<void> {
     await signIn('demo', { redirectTo: '/vocabulary' });
 }
 
-// 4. Вихід з акаунту
 export async function logoutUser(): Promise<void> {
     await signOut({ redirectTo: '/login' });
 }
 
-// 5. Збереження анкети на /onboarding
 export interface OnboardingPayload {
     image?: string;
     age?: number;

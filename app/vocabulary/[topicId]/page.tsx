@@ -1,19 +1,15 @@
 import Link from "next/link";
 import {notFound, redirect} from "next/navigation";
-import mongoose from "mongoose";
-
-import connectToDatabase from "@/lib/mongodb";
-import Topic from "@/models/Topic";
-import Word from "@/models/Word";
 import { WordMeaning } from "@/types/vocabulary";
 import ImportModal from "@/components/ImportModal";
 import Button from "@/components/ui/Button/Button";
 import Typography from "@/components/ui/Typography/Typography";
 import Icon from "@/components/ui/Icon/Icon";
 import { getDictionary } from "@/lib/i18n/locale";
-import type { Locale } from "@/lib/i18n/get-dictionary";
 import BackLink from "@/components/ui/BackLink/BackLink";
 import {getCurrentUserId} from "@/lib/auth-utils";
+import { formatCount } from "@/lib/i18n/pluralize";
+import {vocabularyService} from "@/lib/services/vocabulary.service";
 
 export const dynamic = "force-dynamic";
 
@@ -23,43 +19,15 @@ interface VocabularyTopicPageProps {
   }>;
 }
 
-function formatWordsCount(
-    count: number,
-    locale: Locale,
-    labels: { wordSingle: string; wordFew: string; wordMany: string }
-) {
-  if (locale === "en") {
-    return `${count} ${count === 1 ? labels.wordSingle : labels.wordMany}`;
-  }
-
-  const mod10 = count % 10;
-  const mod100 = count % 100;
-
-  if (mod10 === 1 && mod100 !== 11) {
-    return `${count} ${labels.wordSingle}`;
-  }
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) {
-    return `${count} ${labels.wordFew}`;
-  }
-  return `${count} ${labels.wordMany}`;
-}
-
 export default async function VocabularyTopicPage({
                                                     params,
                                                   }: VocabularyTopicPageProps) {
   const { topicId } = await params;
-
-  if (!mongoose.Types.ObjectId.isValid(topicId)) {
-    notFound();
-  }
-
-  await connectToDatabase();
   const userId = await getCurrentUserId();
   if (!userId) redirect("/login");
 
-  const [topic, words, { locale, dict }] = await Promise.all([
-    Topic.findOne({ _id: topicId, userId }).lean(),
-    Word.find({ topics: topicId, userId }).sort({ word: 1 }).lean(),
+  const [topic, { locale, dict }] = await Promise.all([
+    vocabularyService.getTopicWithWords(topicId, userId),
     getDictionary(),
   ]);
 
@@ -67,8 +35,16 @@ export default async function VocabularyTopicPage({
     notFound();
   }
 
+
+
   const t = dict.vocabulary;
-  const topicIdStr = topic._id.toString();
+  const topicIdStr = topic.id;
+
+  const wordsLabel = formatCount(topic.words.length, locale, {
+    single: t.wordSingle,
+    few: t.wordFew,
+    many: t.wordMany,
+  });
 
   return (
       <main className="container-page">
@@ -124,11 +100,11 @@ export default async function VocabularyTopicPage({
           )}
 
           <Typography variant="body-sm" color="muted">
-            {formatWordsCount(words.length, locale, t)}
+            {wordsLabel}
           </Typography>
         </header>
 
-        {words.length === 0 ? (
+        {topic.words.length === 0 ? (
             <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-border bg-surface p-10 text-center">
               <Typography variant="body" color="muted">
                 {t.emptyTopicTitle}
@@ -144,8 +120,8 @@ export default async function VocabularyTopicPage({
             </div>
         ) : (
             <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              {words.map((word) => {
-                const wordIdStr = word._id.toString();
+              {topic.words.map((word) => {
+                const wordIdStr = word.id;
 
                 return (
                     <li

@@ -11,6 +11,7 @@ import Alert from "@/components/ui/Alert/Alert";
 import Typography from "@/components/ui/Typography/Typography";
 import ColorInput from "@/components/ui/Input/ColorInput";
 import BackLink from "@/components/ui/BackLink/BackLink";
+import Select from "@/components/ui/Select/Select";
 
 export interface TenseFormInitialData {
   id: string;
@@ -184,53 +185,26 @@ export default function TenseForm({
               disabled={isSubmitting}
             />
 
-            <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor="tense-group"
-                className="text-sm font-medium text-foreground select-none"
-              >
-                {labels.groupLabel}
-              </label>
-              <select
-                id="tense-group"
-                value={group}
-                disabled={isSubmitting}
-                onChange={(e) =>
-                  setGroup(e.target.value as "Present" | "Past" | "Future")
-                }
-                className="h-11 w-full rounded-xl border border-border bg-surface px-3.5 text-sm text-foreground outline-none transition focus:border-primary/50 focus:ring-2 focus:ring-primary/20"
-              >
-                {GROUPS.map((g) => (
-                  <option
-                    key={g}
-                    value={g}
-                    className="bg-background text-foreground"
-                  >
-                    {g}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <Select
+              label={labels.groupLabel}
+              options={GROUPS}
+              value={group}
+              disabled={isSubmitting}
+              onChange={(e) =>
+                setGroup(e.target.value as "Present" | "Past" | "Future")
+              }
+            />
           </div>
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor="tense-color"
-                className="text-sm font-medium text-foreground select-none"
-              >
-                {labels.colorLabel}
-              </label>
-              <div className="flex items-start gap-3">
-                <ColorInput
-                  label={labels.colorLabel}
-                  value={color}
-                  onChange={setColor}
-                  error={fieldErrors.color}
-                  disabled={isSubmitting}
-                />
-              </div>
-            </div>
+              <ColorInput
+                label={labels.colorLabel}
+                value={color}
+                onChange={setColor}
+                error={fieldErrors.color}
+                disabled={isSubmitting}
+              />
+
 
             <Input
               label={labels.descriptionLabel}

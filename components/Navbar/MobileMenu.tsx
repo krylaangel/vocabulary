@@ -1,8 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import {Fragment, useState} from "react";
 import Link from "next/link";
-import Image from "next/image";
 import Button from "@/components/ui/Button/Button";
 import LanguageSwitcher from "@/components/ui/LanguageSwitcher";
 import { Locale } from "@/lib/i18n/get-dictionary";
@@ -42,7 +41,6 @@ export function MobileMenu({
   const [isOpen, setIsOpen] = useState(false);
   const closeMenu = () => setIsOpen(false);
 
-  const initial = (user?.name?.[0] || user?.email?.[0] || "U").toUpperCase();
   const navItems = getNavItems(dict.nav, Boolean(user));
   return (
     <div className="md:hidden">
@@ -86,7 +84,7 @@ export function MobileMenu({
 
         <div className="flex flex-col gap-3 border-t border-border pt-4">
           {user ? (
-            <>
+            <Fragment>
               <Link
                 href="/profile"
                 onClick={closeMenu}
@@ -120,7 +118,7 @@ export function MobileMenu({
                   {dict.nav.logout}
                 </Button>
               </form>
-            </>
+            </Fragment>
           ) : (
             <Button
               variant="primary"

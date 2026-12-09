@@ -1,8 +1,4 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import mongoose from "mongoose";
-import connectToDatabase from "@/lib/mongodb";
-import Tenses from "@/models/Tenses";
 import { getCurrentUser } from "@/lib/auth-utils";
 import { getDictionary } from "@/lib/i18n/locale";
 import Button from "@/components/ui/Button/Button";
@@ -11,6 +7,7 @@ import DeleteButton from "@/components/ui/Button/DeleteButton";
 import { deleteTenseAction } from "@/lib/actions/tense.actions";
 import Icon from "@/components/ui/Icon/Icon";
 import BackLink from "@/components/ui/BackLink/BackLink";
+import { tensesService } from "@/lib/services/tenses.service";
 
 interface TensePageProps {
   params: Promise<{
@@ -23,15 +20,8 @@ export const dynamic = "force-dynamic";
 export default async function TenseDetailPage({ params }: TensePageProps) {
   const { tenseId } = await params;
 
-  if (!mongoose.Types.ObjectId.isValid(tenseId)) {
-    notFound();
-  }
-
-  await connectToDatabase();
-  const boundDeleteTense = deleteTenseAction.bind(null, tenseId);
-
   const [tense, user, { dict }] = await Promise.all([
-    Tenses.findById(tenseId).lean(),
+    tensesService.getById(tenseId),
     getCurrentUser(),
     getDictionary(),
   ]);
@@ -39,6 +29,7 @@ export default async function TenseDetailPage({ params }: TensePageProps) {
   if (!tense) {
     notFound();
   }
+  const boundDeleteTense = deleteTenseAction.bind(null, tenseId);
 
   const t = dict.tenses;
 
@@ -77,7 +68,7 @@ export default async function TenseDetailPage({ params }: TensePageProps) {
                 onDelete={boundDeleteTense}
                 redirectTo="/tenses"
                 closeAlertLabel={dict.alert.close}
-                className="border-danger/30 text-danger hover:!border-danger/60 hover:!bg-danger/10"
+                className="border-danger/30 text-danger hover:border-danger/60! hover:bg-danger/10!"
                 labels={{
                   trigger: t.delete,
                   confirmTitle: t.deleteConfirmTitle,
