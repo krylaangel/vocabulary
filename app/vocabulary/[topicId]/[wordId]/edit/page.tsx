@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation';
+import {notFound, redirect} from 'next/navigation';
 import mongoose from 'mongoose';
 import connectToDatabase from '@/lib/mongodb';
 import Topic from '@/models/Topic';
@@ -6,6 +6,7 @@ import Word from '@/models/Word';
 import { getDictionary } from '@/lib/i18n/locale';
 import type { WordMeaning } from '@/types/vocabulary';
 import WordForm from '@/components/vocabulary/WordForm';
+import {getCurrentUserId} from "@/lib/auth-utils";
 
 interface EditWordPageProps {
     params: Promise<{
@@ -27,10 +28,12 @@ export default async function EditWordPage({ params }: EditWordPageProps) {
     }
 
     await connectToDatabase();
+    const userId = await getCurrentUserId();
+    if (!userId) redirect("/login");
 
     const [topic, word, { dict }] = await Promise.all([
-        Topic.findById(topicId).lean(),
-        Word.findOne({ _id: wordId, topics: topicId }).lean(),
+        Topic.findOne({ _id: topicId, userId }).lean(),
+        Word.findOne({ _id: wordId, topics: topicId, userId }).lean(),
         getDictionary(),
     ]);
 

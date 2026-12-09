@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation';
+import {notFound, redirect} from 'next/navigation';
 import mongoose from 'mongoose';
 import connectToDatabase from '@/lib/mongodb';
 import Topic from '@/models/Topic';
@@ -11,6 +11,7 @@ import Typography from '@/components/ui/Typography/Typography';
 import Button from '@/components/ui/Button/Button';
 import Icon from '@/components/ui/Icon/Icon';
 import DeleteButton from "@/components/ui/Button/DeleteButton";
+import {getCurrentUserId} from "@/lib/auth-utils";
 
 export const dynamic = 'force-dynamic';
 
@@ -40,13 +41,13 @@ export default async function VocabularyWordPage({
     }
 
     await connectToDatabase();
+    const userId = await getCurrentUserId();
+    if (!userId) redirect("/login");
 
     const [topic, word, { dict }] = await Promise.all([
-        Topic.findById(topicId).lean(),
-        Word.findOne({
-            _id: wordId,
-            topics: topicId,
-        }).lean(),
+        Topic.findOne({ _id: topicId, userId }).lean(),
+        Word.findOne({ _id: wordId, topics: topicId, userId }).lean(),
+        getDictionary(),
         getDictionary(),
     ]);
 

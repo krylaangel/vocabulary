@@ -6,7 +6,6 @@ const TopicSchema = new Schema(
             type: String,
             required: [true, 'Title is required'],
             trim: true,
-            unique: true,
         },
         description: {
             type: String,
@@ -22,11 +21,19 @@ const TopicSchema = new Schema(
             type: String,
             default: '📚',
         },
+        userId: {
+            type: Schema.Types.ObjectId,
+            ref: 'User',
+            required: true,
+            index: true,
+        },
     },
     {
         timestamps: { createdAt: true, updatedAt: false },
     }
 );
+TopicSchema.index({ userId: 1, title: 1 }, { unique: true });
+
 
 const Topic = mongoose.models.Topic || mongoose.model('Topic', TopicSchema);
 

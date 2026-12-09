@@ -4,6 +4,7 @@ import mongoose from 'mongoose';
 import { revalidatePath } from 'next/cache';
 import connectToDatabase from '@/lib/mongodb';
 import Word from '@/models/Word';
+import {getCurrentUserId} from "@/lib/auth-utils";
 
 export async function deleteWordAction(
     wordId: string,
@@ -15,8 +16,11 @@ export async function deleteWordAction(
 
     try {
         await connectToDatabase();
+        const userId = await getCurrentUserId();
+        if (!userId) return { error: 'Необхідна авторизація' };
 
-        const deleted = await Word.findByIdAndDelete(wordId);
+        const deleted = await Word.findOneAndDelete({ _id: wordId, userId });
+
         if (!deleted) {
             return { error: 'Слово не знайдено' };
         }

@@ -1,5 +1,3 @@
-// src/models/Word.ts
-
 import { Schema, model, models } from 'mongoose';
 
 const wordMeaningSchema = new Schema(
@@ -9,7 +7,6 @@ const wordMeaningSchema = new Schema(
             required: true,
             trim: true,
         },
-
         partOfSpeech: {
             type: String,
             enum: [
@@ -25,13 +22,11 @@ const wordMeaningSchema = new Schema(
             ],
             default: 'other',
         },
-
         example: {
             type: String,
             default: '',
             trim: true,
         },
-
         exampleTranslation: {
             type: String,
             default: '',
@@ -45,18 +40,22 @@ const wordMeaningSchema = new Schema(
 
 const wordSchema = new Schema(
     {
+        userId: {
+            type: Schema.Types.ObjectId,
+            ref: 'User',
+            required: true,
+            index: true,
+        },
         word: {
             type: String,
             required: true,
             trim: true,
         },
-
         transcription: {
             type: String,
             default: '',
             trim: true,
         },
-
         meanings: {
             type: [wordMeaningSchema],
             required: true,
@@ -65,25 +64,21 @@ const wordSchema = new Schema(
                 message: 'At least one meaning is required',
             },
         },
-
         level: {
             type: String,
             enum: ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'],
             default: 'B1',
         },
-
         topics: [
             {
                 type: Schema.Types.ObjectId,
                 ref: 'Topic',
             },
         ],
-
         isFavorite: {
             type: Boolean,
             default: false,
         },
-
         status: {
             type: String,
             enum: ['new', 'learning', 'known'],

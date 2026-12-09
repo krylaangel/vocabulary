@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import {notFound, redirect} from "next/navigation";
 import mongoose from "mongoose";
 
 import connectToDatabase from "@/lib/mongodb";
@@ -13,6 +13,7 @@ import Icon from "@/components/ui/Icon/Icon";
 import { getDictionary } from "@/lib/i18n/locale";
 import type { Locale } from "@/lib/i18n/get-dictionary";
 import BackLink from "@/components/ui/BackLink/BackLink";
+import {getCurrentUserId} from "@/lib/auth-utils";
 
 export const dynamic = "force-dynamic";
 
@@ -53,10 +54,12 @@ export default async function VocabularyTopicPage({
   }
 
   await connectToDatabase();
+  const userId = await getCurrentUserId();
+  if (!userId) redirect("/login");
 
   const [topic, words, { locale, dict }] = await Promise.all([
-    Topic.findById(topicId).lean(),
-    Word.find({ topics: topicId }).sort({ word: 1 }).lean(),
+    Topic.findOne({ _id: topicId, userId }).lean(),
+    Word.find({ topics: topicId, userId }).sort({ word: 1 }).lean(),
     getDictionary(),
   ]);
 

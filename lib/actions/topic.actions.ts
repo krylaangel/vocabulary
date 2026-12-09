@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache';
 import connectToDatabase from '@/lib/mongodb';
 import Topic from '@/models/Topic';
 import Word from '@/models/Word';
+import {getCurrentUserId} from "@/lib/auth-utils";
 
 export async function deleteTopicAction(
     topicId: string
@@ -16,7 +17,11 @@ export async function deleteTopicAction(
     try {
         await connectToDatabase();
 
-        const deletedTopic = await Topic.findByIdAndDelete(topicId);
+        const userId = await getCurrentUserId();
+        if (!userId) return { error: 'Необхідна авторизація' };
+
+        const deletedTopic = await Topic.findOneAndDelete({ _id: topicId, userId });
+        await Word.updateMany({ userId, topics: topicId }, { $pull: { topics: topicId } });
         if (!deletedTopic) {
             return { error: 'Тему не знайдено' };
         }

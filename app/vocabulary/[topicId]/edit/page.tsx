@@ -1,9 +1,10 @@
-import { notFound } from 'next/navigation';
+import {notFound, redirect} from 'next/navigation';
 import mongoose from 'mongoose';
 import connectToDatabase from '@/lib/mongodb';
 import Topic from '@/models/Topic';
 import { getDictionary } from '@/lib/i18n/locale';
 import TopicForm from "@/components/vocabulary/TopicForm";
+import {getCurrentUserId} from "@/lib/auth-utils";
 
 interface EditTopicPageProps {
     params: Promise<{
@@ -21,9 +22,11 @@ export default async function EditTopicPage({ params }: EditTopicPageProps) {
     }
 
     await connectToDatabase();
+    const userId = await getCurrentUserId();
+    if (!userId) redirect("/login");
 
     const [topic, { dict }] = await Promise.all([
-        Topic.findById(topicId).lean(),
+        Topic.findOne({ _id: topicId, userId }).lean(),
         getDictionary(),
     ]);
 

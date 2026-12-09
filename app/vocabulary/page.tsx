@@ -9,14 +9,18 @@ import Button from "@/components/ui/Button/Button";
 import EntityCardGrid from "@/components/ui/EntityCardGrid/EntityCardGrid";
 import { deleteTopicAction } from "@/lib/actions/topic.actions";
 import DeleteButton from "@/components/ui/Button/DeleteButton";
+import { getCurrentUserId } from "@/lib/auth-utils";
+import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
 export default async function VocabularyPage() {
   await connectToDatabase();
+    const userId = await getCurrentUserId();
+    if (!userId) redirect("/login");
 
   const [topics, wordsCount, { locale, dict }] = await Promise.all([
-    Topic.find({}).sort({ createdAt: -1 }).lean(),
+      Topic.find({ userId }).sort({ createdAt: -1 }).lean(),
     Word.countDocuments(),
     getDictionary(),
   ]);
