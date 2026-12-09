@@ -3,7 +3,6 @@
 import { type SubmitEvent, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
-import Image from 'next/image';
 import type { Dictionary } from '@/lib/i18n/get-dictionary';
 import { completeOnboarding } from '@/lib/actions/auth.actions';
 import { createOnboardingSchema } from '@/lib/validations/auth.schema';
@@ -11,17 +10,11 @@ import { LanguageLevel } from '@/models/User';
 import Input from '@/components/ui/Input/Input';
 import AuthCard from '@/components/ui/auth/AuthCard';
 import Button from '@/components/ui/Button/Button';
-import Typography from '@/components/ui/Typography/Typography';
+import {AVATAR_PRESETS} from '@/lib/avatar';
+import AvatarPicker from "@/components/ui/AvatarPicker/AvatarPicker";
+import Select from "@/components/ui/Select/Select";
 
 const LEVELS: readonly LanguageLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
-
-
-const AVATAR_SEEDS = ['Felix', 'Aneka', 'Yara', 'Milo'] as const;
-
-const AVATAR_PRESETS: readonly string[] = AVATAR_SEEDS.map((seed) => {
-    const host = ['api', 'dicebear', 'com'].join('.');
-    return `https://${host}/11.x/notionists/svg?seed=${seed}`;
-});
 
 interface OnboardingFormProps {
     labels: Dictionary['auth']['onboarding'];
@@ -101,39 +94,14 @@ export default function OnboardingForm({
             alignHeader="left"
         >
             <form onSubmit={handleSave} noValidate className="space-y-5">
-                <div className="space-y-2">
-                    <Typography variant="body-sm" as="label" className="block font-medium">
-                        {labels.avatarLabel}
-                    </Typography>
-                    <div className="flex flex-wrap gap-3">
-                        {AVATAR_PRESETS.map((url) => {
-                            const isSelected = selectedAvatar === url;
-                            return (
-                                <button
-                                    key={url}
-                                    type="button"
-                                    disabled={loading}
-                                    onClick={() => setSelectedAvatar(url)}
-                                    className={`h-14 w-14 cursor-pointer overflow-hidden rounded-full border-2 p-0.5 transition ${
-                                        isSelected
-                                            ? 'scale-105 border-primary ring-2 ring-primary/25'
-                                            : 'border-border opacity-70 hover:opacity-100'
-                                    }`}
-                                >
-                                    <Image
-                                        src={url}
-                                        alt={labels.avatarAlt}
-                                        width={56}
-                                        height={56}
-                                        unoptimized
-                                        className="h-full w-full rounded-full bg-surface-muted object-cover"
-                                    />
-                                </button>
-                            );
-                        })}
-                    </div>
-                </div>
-
+                <AvatarPicker
+                    value={selectedAvatar}
+                    onChange={setSelectedAvatar}
+                    label={labels.avatarLabel}
+                    alt={labels.avatarAlt}
+                    disabled={loading}
+                    randomLabel={labels.randomAvatar}
+                />
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <Input
                         type="number"
@@ -147,28 +115,13 @@ export default function OnboardingForm({
                         disabled={loading}
                     />
 
-                    <div className="flex flex-col gap-1.5">
-                        <label
-                            htmlFor="language-level"
-                            className="text-sm font-medium text-foreground select-none"
-                        >
-                            {labels.levelLabel}
-                        </label>
-                        <select
-                            id="language-level"
-                            value={level}
-                            disabled={loading}
-                            onChange={(e) => setLevel(e.target.value as LanguageLevel)}
-                            className="h-11 w-full rounded-xl border border-border bg-surface px-3.5 text-sm text-foreground outline-none transition focus:border-primary/50 focus:ring-2 focus:ring-primary/20"
-                        >
-                            {LEVELS.map((lvl) => (
-                                <option key={lvl} value={lvl} className="bg-background text-foreground">
-                                    {lvl}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-                </div>
+                    <Select
+                        label={labels.levelLabel}
+                        value={level}
+                        options={LEVELS}
+                        disabled={loading}
+                        onChange={(e) => setLevel(e.target.value as LanguageLevel)}
+                    />                </div>
 
                 <Input
                     type="text"

@@ -45,6 +45,7 @@
       "skip": "Fill in later",
       "submit": "Save & start",
       "loading": "Saving...",
+      "randomAvatar": "Randomize",
       "validation": {
         "ageRange": "Age must be between 5 and 120",
         "goalMax": "Goal must be 150 characters or less"
@@ -251,5 +252,38 @@
       }
     }
 
+  },
+  "profile": {
+    "back": "Back",
+    "title": "My Profile",
+    "subtitle": "Manage your personal details and track your learning progress",
+    "demoBanner": "You are viewing a demo account. Changes apply to your current session.",
+    "stats": {
+      "topics": "Vocabulary Topics",
+      "totalWords": "Total Words",
+      "learnedWords": "Learned Words"
+    },
+    "form": {
+      "avatarLabel": "Profile avatar",
+      "avatarAlt": "User avatar",
+      "randomAvatar": "Randomize",
+      "nameLabel": "Name",
+      "namePlaceholder": "Your name",
+      "emailLabel": "Email",
+      "ageLabel": "Age",
+      "agePlaceholder": "e.g. 24",
+      "levelLabel": "Current level",
+      "goalLabel": "Learning goal",
+      "goalPlaceholder": "Work in IT, travel, movies in original...",
+      "submit": "Save changes",
+      "saving": "Saving...",
+      "successMessage": "Profile updated successfully",
+      "errorDefault": "Failed to update profile. Please try again.",
+      "validation": {
+        "nameMin": "Name must be at least 2 characters",
+        "ageRange": "Age must be between 5 and 120",
+        "goalMax": "Goal must be 150 characters or less"
+      }
+    }
   }
 }

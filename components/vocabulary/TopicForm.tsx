@@ -69,7 +69,7 @@ export default function TopicForm({
 
         setIsSubmitting(true);
         try {
-            const endpoint = isEdit ? `/api/topics/${initialData!.id}` : '/api/vocabulary';
+            const endpoint = isEdit ? `/api/topics/${initialData!.id}` : '/api/topics'
             const method = isEdit ? 'PATCH' : 'POST';
 
             const response = await fetch(endpoint, {

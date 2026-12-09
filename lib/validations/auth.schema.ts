@@ -42,3 +42,23 @@ export function createLoginSchema(messages: LoginValidationMessages) {
         password: z.string().min(1, messages.passwordRequired),
     });
 }
+export interface ProfileValidationMessages {
+    nameMin: string;
+    ageRange: string;
+    goalMax: string;
+}
+
+export function createProfileSchema(messages: ProfileValidationMessages) {
+    return z.object({
+        name: z.string().trim().min(2, messages.nameMin),
+        age: z
+            .string()
+            .trim()
+            .optional()
+            .refine(
+                (val) => !val || (!Number.isNaN(Number(val)) && Number(val) >= 5 && Number(val) <= 120),
+                { message: messages.ageRange }
+            ),
+        goal: z.string().trim().max(150, messages.goalMax).optional(),
+    });
+}
