@@ -19,7 +19,7 @@ export async function GET(_req: Request, { params }: RouteContext) {
     try {
         const { tenseId } = await params;
 
-        if (!mongoose.Types.ObjectId.isValid(tenseId)) {
+        if (!mongoose.isValidObjectId(tenseId)) {
             return NextResponse.json({ error: 'Некоректний ID часу' }, { status: 400 });
         }
 
@@ -45,7 +45,7 @@ export async function DELETE(_req: Request, { params }: RouteContext) {
         }
 
         const { tenseId } = await params;
-        if (!mongoose.Types.ObjectId.isValid(tenseId)) {
+        if (!mongoose.isValidObjectId(tenseId)) {
             return NextResponse.json({ error: 'Некоректний ID часу' }, { status: 400 });
         }
 
@@ -74,7 +74,7 @@ export async function PATCH(req: Request, { params }: RouteContext) {
         }
 
         const { tenseId } = await params;
-        if (!mongoose.Types.ObjectId.isValid(tenseId)) {
+        if (!mongoose.isValidObjectId(tenseId)) {
             return NextResponse.json({ error: 'Некоректний ID часу' }, { status: 400 });
         }
 

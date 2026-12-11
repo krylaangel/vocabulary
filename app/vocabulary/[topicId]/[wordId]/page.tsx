@@ -8,7 +8,9 @@ import Button from '@/components/ui/Button/Button';
 import Icon from '@/components/ui/Icon/Icon';
 import DeleteButton from "@/components/ui/Button/DeleteButton";
 import {getCurrentUserId} from "@/lib/auth-utils";
-import {vocabularyService} from "@/lib/services/vocabulary.service";
+import {TopicSummary, vocabularyService, WordDetail} from "@/lib/services/vocabulary.service";
+import Link from "next/link";
+import TopicBadge from "@/components/ui/TopicBadge/TopicBadge";
 
 export const dynamic = 'force-dynamic';
 
@@ -18,11 +20,15 @@ interface VocabularyWordPageProps {
         wordId: string;
     }>;
 }
+export interface TopicWordResult {
+    topic: TopicSummary & { icon?: string };
+    word: WordDetail;
+}
 
 const STATUS_BADGE_CLASSES: Record<string, string> = {
     new: 'border-border bg-surface-muted/80 text-muted-foreground',
     learning: 'border-warning/30 bg-warning/10 text-warning',
-    learned: 'border-success/30 bg-success/10 text-success',
+    known: 'border-success/30 bg-success/10 text-success',
 };
 
 export default async function VocabularyWordPage({
@@ -43,9 +49,9 @@ export default async function VocabularyWordPage({
         notFound();
     }
 
-    const { topic, word } = result;
+    const { topic, wordTopics, word } = result;
     const t = dict.vocabulary;
-    const boundDeleteWord = deleteWordAction.bind(null, wordId, topicId);
+    const boundDeleteWord = deleteWordAction.bind(null, word.id, topic.id);
 
     const statusKey = (word.status || 'new') as keyof typeof t.status;
     const statusLabel = t.status[statusKey] ?? word.status;
@@ -57,7 +63,7 @@ export default async function VocabularyWordPage({
             <header className="flex flex-col gap-4">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                     <BackLink
-                        href={`/vocabulary/${topicId}`}
+                        href={`/vocabulary/${topic.id}`}
                         label={t.backToNamedTopic.replace('{topic}', topic.title)}
                     />
 
@@ -65,8 +71,8 @@ export default async function VocabularyWordPage({
                         <Button
                             variant="outline"
                             size="sm"
-                            href={`/vocabulary/${topicId}/${wordId}/edit`}
-                            leftIcon={<Icon name="edit" size="xs" />}
+                            href={`/vocabulary/${topic.id}/${word.id}/edit`}
+                            leftIcon={<Icon name="edit" size="xs"/>}
                         >
                             {t.editWord}
                         </Button>
@@ -109,7 +115,8 @@ export default async function VocabularyWordPage({
                     </div>
 
                     {word.level && (
-                        <span className="shrink-0 rounded-full border border-border bg-surface-muted/80 px-3.5 py-1 text-sm font-semibold text-primary">
+                        <span
+                            className="shrink-0 rounded-full border border-border bg-surface-muted/80 px-3.5 py-1 text-sm font-semibold text-primary">
               {word.level}
             </span>
                     )}
@@ -125,7 +132,8 @@ export default async function VocabularyWordPage({
                     )}
 
                     {word.isFavorite && (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-warning/30 bg-warning/10 px-3 py-1 text-xs font-medium text-warning">
+                        <span
+                            className="inline-flex items-center gap-1 rounded-full border border-warning/30 bg-warning/10 px-3 py-1 text-xs font-medium text-warning">
               <span>★</span>
               <span>{t.favoriteBadge}</span>
             </span>
@@ -176,15 +184,34 @@ export default async function VocabularyWordPage({
                 </div>
             </section>
 
-            <footer className="flex items-center gap-2 border-t border-border pt-5">
-        <span
-            className="h-2.5 w-2.5 shrink-0 rounded-full"
-            style={{ backgroundColor: topic.color || 'var(--primary)' }}
-        />
+            <footer className="flex flex-wrap items-center gap-2.5 border-t border-border pt-5">
                 <Typography variant="body-sm" color="muted" as="span">
-                    {t.topicFooter}: {topic.title}
+                    {t.topicFooter}:
                 </Typography>
+
+                <div className="flex flex-wrap items-center gap-2">
+                    {wordTopics.map((item) => {
+                        const isCurrent = item.id === topic.id;
+
+                        return (
+                            <Link
+                                key={item.id}
+                                href={`/vocabulary/${item.id}`}
+                                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition ${
+                                    isCurrent
+                                        ? 'border-primary/40 bg-primary/10 text-primary'
+                                        : 'border-border bg-surface-muted/60 text-foreground hover:border-primary/30 hover:text-primary'
+                                }`}
+                            >
+                                <TopicBadge icon={item.icon} color={item.color} size="sm" />
+
+                                <span>{item.title}</span>
+                            </Link>
+                        );
+                    })}
+                </div>
             </footer>
+
         </main>
     );
 }

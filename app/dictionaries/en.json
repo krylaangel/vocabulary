@@ -225,9 +225,11 @@
       "submitEdit": "Save changes",
       "saving": "Saving...",
       "errorDefault": "Failed to save word. Please try again.",
+      "topicsLabel": "Topics",
       "validation": {
         "wordRequired": "Word is required",
-        "meaningRequired": "At least one meaning with translation is required"
+        "meaningRequired": "At least one meaning with translation is required",
+        "topicsRequired": "Select at least one topic"
       }
     },
     "form": {

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { PARTS_OF_SPEECH, WORD_LEVELS } from '@/lib/constants/vocabulary';
 
 export interface TopicValidationMessages {
     titleMin: string;
@@ -13,21 +14,27 @@ export function createTopicSchema(messages: TopicValidationMessages) {
         icon: z.string().trim().max(10).optional(),
     });
 }
+
 export interface WordValidationMessages {
     wordRequired: string;
     meaningRequired: string;
+    topicsRequired?: string;
 }
 
 export function createWordSchema(messages: WordValidationMessages) {
     return z.object({
         word: z.string().trim().min(1, messages.wordRequired),
         transcription: z.string().trim().optional(),
-        level: z.string().min(1),
+        topics: z
+            .array(z.string().min(1))
+            .min(1, messages.topicsRequired ?? messages.wordRequired)
+            .optional(),
+        level: z.enum(WORD_LEVELS),
         meanings: z
             .array(
                 z.object({
                     translation: z.string().trim().min(1),
-                    partOfSpeech: z.string(),
+                    partOfSpeech: z.enum(PARTS_OF_SPEECH),
                     example: z.string().trim().optional(),
                     exampleTranslation: z.string().trim().optional(),
                 })

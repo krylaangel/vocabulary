@@ -1,4 +1,7 @@
 import { Schema, model, models } from 'mongoose';
+import {normalizeString} from "@/lib/utils/normalizeString";
+import {PARTS_OF_SPEECH, WORD_STATUSES} from "@/lib/constants/vocabulary";
+import {WORD_LEVELS} from "@/types/vocabulary";
 
 const wordMeaningSchema = new Schema(
     {
@@ -9,17 +12,7 @@ const wordMeaningSchema = new Schema(
         },
         partOfSpeech: {
             type: String,
-            enum: [
-                'noun',
-                'verb',
-                'adjective',
-                'adverb',
-                'pronoun',
-                'preposition',
-                'conjunction',
-                'phrase',
-                'other',
-            ],
+            enum: PARTS_OF_SPEECH,
             default: 'other',
         },
         example: {
@@ -44,7 +37,6 @@ const wordSchema = new Schema(
             type: Schema.Types.ObjectId,
             ref: 'User',
             required: true,
-            index: true,
         },
         word: {
             type: String,
@@ -66,7 +58,7 @@ const wordSchema = new Schema(
         },
         level: {
             type: String,
-            enum: ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'],
+            enum: WORD_LEVELS,
             default: 'B1',
         },
         topics: [
@@ -81,8 +73,14 @@ const wordSchema = new Schema(
         },
         status: {
             type: String,
-            enum: ['new', 'learning', 'known'],
+            enum: WORD_STATUSES,
             default: 'new',
+        },
+        normalizedWord: {
+            type: String,
+            required: true,
+            lowercase: true,
+            trim: true,
         },
     },
     {
@@ -90,6 +88,15 @@ const wordSchema = new Schema(
     }
 );
 
+wordSchema.pre('validate', function () {
+    if (this.word) {
+        this.normalizedWord = normalizeString(this.word);
+    }
+});
+
+wordSchema.index({ userId: 1, normalizedWord: 1 });
+wordSchema.index({ userId: 1, status: 1 });
+wordSchema.index({ userId: 1, topics: 1, status: 1 });
 const Word = models.Word || model('Word', wordSchema);
 
 export default Word;

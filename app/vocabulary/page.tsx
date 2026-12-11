@@ -57,6 +57,7 @@ export default async function VocabularyPage() {
             title: topic.title,
             description: topic.description,
             color: topic.color,
+            icon: topic.icon,
             action: (
               <DeleteButton
                 variant="ghost"

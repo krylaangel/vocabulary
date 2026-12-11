@@ -1,15 +1,16 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
 import type { Dictionary } from "@/lib/i18n/get-dictionary";
-import { createWordSchema } from "@/lib/validations/vocabulary.schema";
 import {
-  PART_OF_SPEECH,
+  PARTS_OF_SPEECH,
   WORD_LEVELS,
   type WordLevel,
-  type WordMeaning,
-} from "@/types/vocabulary";
+} from "@/lib/constants/vocabulary";
+import {
+  useWordForm,
+  type MeaningForm,
+  type WordFormInitialData,
+} from "@/lib/hooks/useWordForm";
 import BackLink from "@/components/ui/BackLink/BackLink";
 import Typography from "@/components/ui/Typography/Typography";
 import Input from "@/components/ui/Input/Input";
@@ -17,20 +18,9 @@ import Button from "@/components/ui/Button/Button";
 import Alert from "@/components/ui/Alert/Alert";
 import Icon from "@/components/ui/Icon/Icon";
 import Select from "@/components/ui/Select/Select";
-import {saveWordAction} from "@/lib/actions/word.actions";
+import TopicBadge from "@/components/ui/TopicBadge/TopicBadge";
 
-export type MeaningForm = Omit<WordMeaning, "_id"> & {
-  localId?: string;
-};
-
-export interface WordFormInitialData {
-  id: string;
-  word: string;
-  transcription?: string;
-  level: WordLevel;
-  meanings: MeaningForm[];
-  topics?: string[];
-}
+export type { MeaningForm, WordFormInitialData };
 
 interface WordFormProps {
   topicId: string;
@@ -38,26 +28,12 @@ interface WordFormProps {
   backLabel: string;
   closeAlertLabel: string;
   initialData?: WordFormInitialData;
-}
-
-function generateLocalId(): string {
-  if (
-    typeof crypto !== "undefined" &&
-    typeof crypto.randomUUID === "function"
-  ) {
-    return crypto.randomUUID();
-  }
-  return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
-}
-
-function createEmptyMeaning(): MeaningForm {
-  return {
-    localId: generateLocalId(),
-    translation: "",
-    partOfSpeech: "other",
-    example: "",
-    exampleTranslation: "",
-  };
+  availableTopics?: {
+    id: string;
+    title: string;
+    color?: string;
+    icon?: string;
+  }[];
 }
 
 export default function WordForm({
@@ -66,108 +42,20 @@ export default function WordForm({
   backLabel,
   closeAlertLabel,
   initialData,
+  availableTopics,
 }: WordFormProps) {
-  const router = useRouter();
-  const isEdit = Boolean(initialData);
-
-  const [word, setWord] = useState(initialData?.word ?? "");
-  const [transcription, setTranscription] = useState(
-    initialData?.transcription ?? "",
-  );
-  const [level, setLevel] = useState<WordLevel>(initialData?.level ?? "B1");
-  const [meanings, setMeanings] = useState<MeaningForm[]>(() =>
-    initialData?.meanings?.length
-      ? initialData.meanings.map((m) => ({
-          ...m,
-          localId: m.localId ?? generateLocalId(),
-        }))
-      : [createEmptyMeaning()],
-  );
-
-  const [error, setError] = useState("");
-  const [wordError, setWordError] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  function updateMeaning(
-    localId: string,
-    field: keyof Omit<MeaningForm, "localId">,
-    value: string,
-  ) {
-    setMeanings((current) =>
-      current.map((meaning) =>
-        meaning.localId === localId ? { ...meaning, [field]: value } : meaning,
-      ),
-    );
-  }
-
-  function addMeaning() {
-    setMeanings((current) => [...current, createEmptyMeaning()]);
-  }
-
-  function removeMeaning(localId: string) {
-    if (meanings.length <= 1) return;
-    setMeanings((current) =>
-      current.filter((meaning) => meaning.localId !== localId),
-    );
-  }
-
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setError("");
-    setWordError("");
-
-    const validMeanings = meanings
-      .filter((m) => m.translation.trim())
-      .map(({ localId: _localId, ...rest }) => rest);
-
-    const schema = createWordSchema(labels.validation);
-    const parsed = schema.safeParse({
-      word,
-      transcription,
-      level,
-      meanings: validMeanings,
-    });
-
-    if (!parsed.success) {
-      for (const issue of parsed.error.issues) {
-        if (issue.path[0] === "word") {
-          setWordError(issue.message);
-        } else {
-          setError(issue.message);
-        }
-      }
-      return;
-    }
-
-    setIsSubmitting(true);
-    try {
-      const payload = {
-        ...parsed.data,
-        topics: isEdit ? (initialData?.topics ?? [topicId]) : [topicId],
-      };
-
-      const result = await saveWordAction(payload, topicId, initialData?.id);
-
-      if (result.error) {
-        setError(result.error);
-        return;
-      }
-
-      router.push(
-          isEdit
-              ? `/vocabulary/${topicId}/${initialData!.id}`
-              : `/vocabulary/${topicId}`,
-      );
-      router.refresh();
-    } catch {
-      setError(labels.errorDefault);
-    } finally {
-      setIsSubmitting(false);
-    }}
-
-  const backHref = isEdit
-    ? `/vocabulary/${topicId}/${initialData!.id}`
-    : `/vocabulary/${topicId}`;
+  const {
+    isEdit,
+    backHref,
+    values,
+    setters,
+    actions,
+    error,
+    clearError,
+    wordError,
+    isSubmitting,
+    handleSubmit,
+  } = useWordForm({ topicId, labels, initialData });
 
   return (
     <main className="container-page">
@@ -187,7 +75,7 @@ export default function WordForm({
         <Alert
           variant="error"
           message={error}
-          onClose={() => setError("")}
+          onClose={clearError}
           closeLabel={closeAlertLabel}
         />
 
@@ -199,11 +87,8 @@ export default function WordForm({
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
             <Input
               label={labels.wordLabel}
-              value={word}
-              onChange={(e) => {
-                setWord(e.target.value);
-                if (wordError) setWordError("");
-              }}
+              value={values.word}
+              onChange={(e) => setters.setWord(e.target.value)}
               placeholder={labels.wordPlaceholder}
               error={wordError}
               required
@@ -212,8 +97,8 @@ export default function WordForm({
 
             <Input
               label={labels.transcriptionLabel}
-              value={transcription}
-              onChange={(e) => setTranscription(e.target.value)}
+              value={values.transcription}
+              onChange={(e) => setters.setTranscription(e.target.value)}
               placeholder={labels.transcriptionPlaceholder}
               disabled={isSubmitting}
               className="font-mono"
@@ -221,12 +106,47 @@ export default function WordForm({
 
             <Select
               label={labels.levelLabel}
-              value={level}
+              value={values.level}
               options={WORD_LEVELS}
               disabled={isSubmitting}
-              onChange={(e) => setLevel(e.target.value as WordLevel)}
+              onChange={(e) => setters.setLevel(e.target.value as WordLevel)}
             />
           </div>
+
+          {availableTopics && availableTopics.length > 1 && (
+            <div className="flex flex-col gap-2 border-t border-border/60 pt-4">
+              <Typography variant="body-sm" className="font-medium">
+                {labels.topicsLabel}
+              </Typography>
+
+              <div className="flex flex-wrap gap-2">
+                {availableTopics.map((topic) => {
+                  const isSelected = values.selectedTopics.includes(topic.id);
+
+                  return (
+                    <button
+                      key={topic.id}
+                      type="button"
+                      disabled={isSubmitting}
+                      onClick={() => actions.toggleTopic(topic.id)}
+                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition ${
+                        isSelected
+                          ? "border-primary bg-primary/10 text-primary"
+                          : "border-border bg-surface-muted/50 text-muted-foreground hover:bg-surface-muted"
+                      }`}
+                    >
+                      <TopicBadge
+                        icon={topic.icon}
+                        color={topic.color}
+                        size="sm"
+                      />
+                      <span>{topic.title}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </section>
 
         <section className="flex flex-col gap-4">
@@ -239,7 +159,7 @@ export default function WordForm({
               type="button"
               variant="outline"
               size="sm"
-              onClick={addMeaning}
+              onClick={actions.addMeaning}
               disabled={isSubmitting}
               leftIcon={<Icon name="plus" size="xs" />}
             >
@@ -248,7 +168,7 @@ export default function WordForm({
           </div>
 
           <div className="flex flex-col gap-4">
-            {meanings.map((meaning, index) => {
+            {values.meanings.map((meaning, index) => {
               const itemKey = meaning.localId!;
 
               return (
@@ -261,13 +181,13 @@ export default function WordForm({
                       {labels.meaningTitle} #{index + 1}
                     </Typography>
 
-                    {meanings.length > 1 && (
+                    {values.meanings.length > 1 && (
                       <Button
                         type="button"
                         variant="ghost"
                         size="xs"
                         disabled={isSubmitting}
-                        onClick={() => removeMeaning(itemKey)}
+                        onClick={() => actions.removeMeaning(itemKey)}
                         leftIcon={<Icon name="trash" size="xs" />}
                         className="text-danger hover:!bg-danger/10 hover:text-danger"
                       >
@@ -281,7 +201,11 @@ export default function WordForm({
                       label={labels.translationLabel}
                       value={meaning.translation}
                       onChange={(e) =>
-                        updateMeaning(itemKey, "translation", e.target.value)
+                        actions.updateMeaning(
+                          itemKey,
+                          "translation",
+                          e.target.value,
+                        )
                       }
                       placeholder={labels.translationPlaceholder}
                       required={index === 0}
@@ -291,10 +215,14 @@ export default function WordForm({
                     <Select
                       label={labels.partOfSpeechLabel}
                       value={meaning.partOfSpeech}
-                      options={PART_OF_SPEECH}
+                      options={PARTS_OF_SPEECH}
                       disabled={isSubmitting}
                       onChange={(e) =>
-                        updateMeaning(itemKey, "partOfSpeech", e.target.value)
+                        actions.updateMeaning(
+                          itemKey,
+                          "partOfSpeech",
+                          e.target.value,
+                        )
                       }
                     />
 
@@ -302,7 +230,11 @@ export default function WordForm({
                       label={labels.exampleLabel}
                       value={meaning.example ?? ""}
                       onChange={(e) =>
-                        updateMeaning(itemKey, "example", e.target.value)
+                        actions.updateMeaning(
+                          itemKey,
+                          "example",
+                          e.target.value,
+                        )
                       }
                       placeholder={labels.examplePlaceholder}
                       disabled={isSubmitting}
@@ -312,7 +244,7 @@ export default function WordForm({
                       label={labels.exampleTranslationLabel}
                       value={meaning.exampleTranslation ?? ""}
                       onChange={(e) =>
-                        updateMeaning(
+                        actions.updateMeaning(
                           itemKey,
                           "exampleTranslation",
                           e.target.value,
@@ -330,15 +262,21 @@ export default function WordForm({
 
         <div className="flex items-center justify-end gap-3">
           <Button
-            type="button"
             variant="ghost"
-            disabled={isSubmitting}
-            onClick={() => router.push(backHref)}
+            href={backHref}
+            className={
+              isSubmitting ? "pointer-events-none opacity-50" : undefined
+            }
           >
             {labels.cancel}
           </Button>
 
-          <Button type="submit" disabled={isSubmitting}>
+          <Button
+            type="submit"
+            variant="primary"
+            isLoading={isSubmitting}
+            disabled={isSubmitting}
+          >
             {isSubmitting
               ? labels.saving
               : isEdit

@@ -37,7 +37,7 @@ export const tensesService = {
     }));
   },
   async getById(id: string): Promise<TenseDetail | null> {
-    if (!mongoose.Types.ObjectId.isValid(id)) {
+    if (!mongoose.isValidObjectId(id)) {
       return null;
     }
 

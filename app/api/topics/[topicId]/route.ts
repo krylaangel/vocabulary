@@ -1,12 +1,11 @@
 import { NextResponse } from 'next/server';
 import mongoose from 'mongoose';
 import connectToDatabase from '@/lib/mongodb';
-import Topic from '@/models/Topic';
+import Topic, { normalizeTitle } from '@/models/Topic';
 import Word from '@/models/Word';
 import { getCurrentUserId } from '@/lib/auth-utils';
+import { DEFAULT_ICON, DEFAULT_TOPIC_COLOR } from "@/lib/constants/vocabulary";
 
-const DEFAULT_COLOR = '#6d28d9';
-const DEFAULT_ICON = '📚';
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 
 interface RouteContext {
@@ -24,7 +23,7 @@ export async function GET(_request: Request, { params }: RouteContext) {
     try {
         const { topicId } = await params;
 
-        if (!mongoose.Types.ObjectId.isValid(topicId)) {
+        if (!mongoose.isValidObjectId(topicId)) {
             return NextResponse.json({ error: 'Invalid topic ID' }, { status: 400 });
         }
 
@@ -38,10 +37,11 @@ export async function GET(_request: Request, { params }: RouteContext) {
 
         return NextResponse.json({ topic });
     } catch (error) {
-        const message =
-            error instanceof Error ? error.message : 'Failed to load topic';
-
-        return NextResponse.json({ error: message }, { status: 500 });
+        console.error('[GET /api/topics/[topicId]]:', error);
+        return NextResponse.json(
+            { error: 'Failed to load topic' },
+            { status: 500 }
+        );
     }
 }
 
@@ -54,24 +54,29 @@ export async function PATCH(request: Request, { params }: RouteContext) {
     try {
         const { topicId } = await params;
 
-        if (!mongoose.Types.ObjectId.isValid(topicId)) {
+        if (!mongoose.isValidObjectId(topicId)) {
             return NextResponse.json({ error: 'Invalid topic ID' }, { status: 400 });
         }
 
         const body = await request.json();
         const title = body.title?.trim();
 
-        if (!title) {
-            return NextResponse.json({ error: 'Title is required' }, { status: 400 });
+        if (!title || title.length < 2) {
+            return NextResponse.json(
+                { error: 'Title must be at least 2 characters' },
+                { status: 400 }
+            );
         }
 
         await connectToDatabase();
 
-        const exists = await Topic.findOne({
+        const normalizedTitle = normalizeTitle(title);
+
+        const exists = await Topic.exists({
             userId,
-            title,
+            normalizedTitle,
             _id: { $ne: topicId },
-        }).lean();
+        });
 
         if (exists) {
             return NextResponse.json(
@@ -85,10 +90,13 @@ export async function PATCH(request: Request, { params }: RouteContext) {
         const topic = await Topic.findOneAndUpdate(
             { _id: topicId, userId },
             {
-                title,
-                description: body.description?.trim() ?? '',
-                color: color && HEX_COLOR.test(color) ? color : DEFAULT_COLOR,
-                icon: body.icon?.trim() || DEFAULT_ICON,
+                $set: {
+                    title,
+                    normalizedTitle,
+                    description: body.description?.trim() ?? '',
+                    color: color && HEX_COLOR.test(color) ? color : DEFAULT_TOPIC_COLOR,
+                    icon: body.icon?.trim() || DEFAULT_ICON,
+                },
             },
             {
                 new: true,
@@ -102,10 +110,11 @@ export async function PATCH(request: Request, { params }: RouteContext) {
 
         return NextResponse.json({ topic });
     } catch (error) {
-        const message =
-            error instanceof Error ? error.message : 'Failed to update topic';
-
-        return NextResponse.json({ error: message }, { status: 500 });
+        console.error('[PATCH /api/topics/[topicId]]:', error);
+        return NextResponse.json(
+            { error: 'Failed to update topic' },
+            { status: 500 }
+        );
     }
 }
 
@@ -118,7 +127,7 @@ export async function DELETE(_request: Request, { params }: RouteContext) {
     try {
         const { topicId } = await params;
 
-        if (!mongoose.Types.ObjectId.isValid(topicId)) {
+        if (!mongoose.isValidObjectId(topicId)) {
             return NextResponse.json({ error: 'Invalid topic ID' }, { status: 400 });
         }
 
@@ -139,9 +148,10 @@ export async function DELETE(_request: Request, { params }: RouteContext) {
             message: 'Topic deleted successfully',
         });
     } catch (error) {
-        const message =
-            error instanceof Error ? error.message : 'Failed to delete topic';
-
-        return NextResponse.json({ error: message }, { status: 500 });
+        console.error('[DELETE /api/topics/[topicId]]:', error);
+        return NextResponse.json(
+            { error: 'Failed to delete topic' },
+            { status: 500 }
+        );
     }
 }

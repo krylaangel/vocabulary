@@ -64,18 +64,6 @@ export default function ColorInput({
                     onChange={(e) => onChange(e.target.value)}
                     className="h-11 w-12 shrink-0 cursor-pointer rounded-xl border border-border bg-surface p-1 transition hover:border-primary/50 disabled:cursor-not-allowed disabled:opacity-60"
                 />
-
-                <Input
-                    type="text"
-                    value={value}
-                    onChange={(e) => onChange(e.target.value)}
-                    placeholder={placeholder}
-                    error={error}
-                    helperText={helperText}
-                    disabled={disabled}
-                    maxLength={7}
-                    className="font-mono uppercase"
-                />
             </div>
 
             {presets.length > 0 && (
@@ -90,7 +78,7 @@ export default function ColorInput({
                                 aria-label={preset}
                                 onClick={() => onChange(preset)}
                                 style={{ backgroundColor: preset }}
-                                className={`h-5 w-5 cursor-pointer rounded-full transition-transform disabled:cursor-not-allowed disabled:opacity-50 ${
+                                className={`h-10 w-10 cursor-pointer rounded-full transition-transform disabled:cursor-not-allowed disabled:opacity-50 ${
                                     isSelected
                                         ? 'scale-115 ring-2 ring-primary ring-offset-2 ring-offset-background'
                                         : 'opacity-80 hover:scale-110 hover:opacity-100'

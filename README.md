@@ -58,7 +58,7 @@
 ## Структура проєкту
 
 ```text
-src/
+
 ├── app/
 │   ├── api/                 # REST API ендпоінти (auth, tenses, topics, words)
 │   ├── dictionaries/        # Файли перекладів (ua.json, en.json)
@@ -79,9 +79,14 @@ src/
 │   └── ImportWordsModal.tsx # Модальне вікно імпорту слів
 ├── lib/
 │   ├── actions/             # Server Actions (авторизація, онбординг, CRUD)
+│   ├── constants/           # Спільні константи та enum-значення (vocabulary.ts)
+│   ├── helpers/             # Допоміжні функції
 │   ├── i18n/                # Логіка локалізації та завантаження словників
+│   ├── services/            # Серверний шар роботи з БД (vocabulary.service.ts)
+│   ├── utils/               # Утиліти (normalizeString, escapeRegex тощо)
 │   ├── validations/         # Локалізовані Zod-схеми валідації
 │   ├── auth-utils.ts        # Серверні хелпери сесії та прав доступу (getCurrentUser)
+│   ├── avatar.ts            # Генерація та налаштування аватарів (DiceBear)
 │   └── mongodb.ts           # Кешоване підключення до MongoDB
 ├── models/                  # Mongoose-схеми (User, Tenses, Topic, Word)
 └── types/
@@ -94,7 +99,7 @@ src/
 
 1. **Клонуйте репозиторій та встановіть залежності:**
    ```bash
-   git clone <url-вашого-репозиторію>
+   git clone https://github.com/krylaangel/vocabulary.git
    cd my-dictionary
    npm install
    ```

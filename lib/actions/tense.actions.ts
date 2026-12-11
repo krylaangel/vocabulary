@@ -14,7 +14,7 @@ export async function deleteTenseAction(
         return { error: 'Доступ заборонено' };
     }
 
-    if (!mongoose.Types.ObjectId.isValid(tenseId)) {
+    if (!mongoose.isValidObjectId(tenseId)) {
         return { error: 'Некоректний ID часу' };
     }
 

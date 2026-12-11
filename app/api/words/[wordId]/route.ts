@@ -2,7 +2,10 @@ import { NextResponse } from 'next/server';
 import mongoose from 'mongoose';
 import connectToDatabase from '@/lib/mongodb';
 import Word from '@/models/Word';
+import Topic from "@/models/Topic";
 import { getCurrentUserId } from '@/lib/auth-utils';
+import {normalizeString} from "@/lib/utils/normalizeString";
+import {ALLOWED_WORD_UPDATE_FIELDS_SET} from "@/lib/constants/vocabulary";
 
 interface RouteParams {
     params: Promise<{
@@ -19,7 +22,7 @@ export async function GET(_request: Request, { params }: RouteParams) {
     try {
         const { wordId } = await params;
 
-        if (!mongoose.Types.ObjectId.isValid(wordId)) {
+        if (!mongoose.isValidObjectId(wordId)) {
             return NextResponse.json({ error: 'Invalid Word ID' }, { status: 400 });
         }
 
@@ -52,14 +55,40 @@ export async function PATCH(request: Request, { params }: RouteParams) {
     try {
         const { wordId } = await params;
 
-        if (!mongoose.Types.ObjectId.isValid(wordId)) {
+        if (!mongoose.isValidObjectId(wordId)) {
             return NextResponse.json({ error: 'Invalid Word ID' }, { status: 400 });
         }
 
         const rawBody = (await request.json()) as Record<string, unknown>;
-        const { userId: _ignoredUserId, _id: _ignoredId, ...safeUpdates } = rawBody;
+        const safeUpdates: Record<string, unknown> = {};
+        for (const [key, value] of Object.entries(rawBody)) {
+            if (ALLOWED_WORD_UPDATE_FIELDS_SET.has(key)) {
+                safeUpdates[key] = value;
+            }
+        }
 
+        if (typeof safeUpdates.word === 'string') {
+            const trimmed = safeUpdates.word.trim();
+            if (!trimmed) {
+                return NextResponse.json({ error: 'Word cannot be empty' }, { status: 400 });
+            }
+            safeUpdates.word = trimmed;
+            safeUpdates.normalizedWord = normalizeString(trimmed);
+        }
         await connectToDatabase();
+        if (Array.isArray(safeUpdates.topics)) {
+            const topicIds = safeUpdates.topics as string[];
+            if (topicIds.some((id) => !mongoose.isValidObjectId(id))) {
+                return NextResponse.json({ error: 'Invalid topic ID' }, { status: 400 });
+            }
+            const ownedCount = await Topic.countDocuments({
+                _id: { $in: topicIds },
+                userId,
+            });
+            if (ownedCount !== topicIds.length) {
+                return NextResponse.json({ error: 'Topic not found' }, { status: 404 });
+            }
+        }
 
         const updatedWord = await Word.findOneAndUpdate(
             { _id: wordId, userId },
@@ -92,7 +121,7 @@ export async function DELETE(_request: Request, { params }: RouteParams) {
     try {
         const { wordId } = await params;
 
-        if (!mongoose.Types.ObjectId.isValid(wordId)) {
+        if (!mongoose.isValidObjectId(wordId)) {
             return NextResponse.json({ error: 'Invalid Word ID' }, { status: 400 });
         }
 
